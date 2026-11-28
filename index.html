@@ -677,9 +677,14 @@
           <span id="adminRoleBadge" class="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">CHỦ SHOP</span>
         </div>
         <div class="flex items-center space-x-2">
+          <!-- Nút đẩy dữ liệu máy tính lên Firebase bảo vệ -->
+          <button onclick="forcePushLocalToFirebase()" title="Lưu cưỡng bức toàn bộ sản phẩm hiện có lên Đám Mây" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Khóa Dữ Liệu Lên Mây</span>
+          </button>
           <button onclick="syncDataFromFirebase(true)" class="bg-neutral-800 hover:bg-neutral-700 text-white text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1.5">
             <i data-lucide="cloud" class="w-3.5 h-3.5 text-blue-400"></i>
-            <span class="hidden sm:inline">Làm Mới Đám Mây</span>
+            <span class="hidden sm:inline">Làm Mới</span>
           </button>
           <button onclick="logoutAdmin()" class="bg-neutral-800 hover:bg-rose-600 text-white text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1 transition">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -691,7 +696,7 @@
       <!-- Thanh chọn Tab Quản trị -->
       <div class="bg-neutral-100 border-b border-neutral-200 px-4 sm:px-6 flex space-x-2 overflow-x-auto text-xs font-semibold py-2 shrink-0">
         <button onclick="switchAdminTab('products')" id="adminTabBtn-products" class="admin-tab-btn bg-white text-neutral-900 px-3.5 py-1.5 rounded-lg shadow-sm">
-          📦 Quản Lý Sản Phẩm
+          📦 Quản Lý Sản Phẩm (<span id="adminProductCountHeader">0</span>)
         </button>
         <button onclick="switchAdminTab('orders')" id="adminTabBtn-orders" class="admin-tab-btn text-neutral-600 hover:text-neutral-900 px-3.5 py-1.5 rounded-lg">
           📋 Đơn Hàng & Bill (<span id="adminOrderCountBadge">0</span>)
@@ -712,12 +717,18 @@
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h3 class="font-bold text-neutral-900 text-base">Danh Sách Quần Áo Đang Bán</h3>
-              <p class="text-xs text-neutral-500">Thêm, sửa giá hoặc cập nhật % giảm giá riêng lẻ</p>
+              <p class="text-xs text-neutral-500">Tự động khóa dữ liệu và lưu dự phòng đa tầng chống mất mát</p>
             </div>
-            <button onclick="openProductEditModal(null)" class="owner-only-feature bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center space-x-1.5 shadow">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Thêm Mẫu Quần Áo Mới</span>
-            </button>
+            <div class="flex items-center space-x-2">
+              <button onclick="restoreFromEmergencyBackup()" class="owner-only-feature bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-semibold px-3 py-2 rounded-xl border border-neutral-300 flex items-center space-x-1">
+                <i data-lucide="life-buoy" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>Khôi Phục Dự Phòng</span>
+              </button>
+              <button onclick="openProductEditModal(null)" class="owner-only-feature bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center space-x-1.5 shadow">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Thêm Mẫu Quần Áo Mới</span>
+              </button>
+            </div>
           </div>
 
           <div class="border border-neutral-200 rounded-2xl overflow-hidden shadow-sm">
@@ -924,7 +935,7 @@
           <input type="number" id="editProductDiscountPercent" min="0" max="90" oninput="updateEditDiscountPreview()" placeholder="Nhập số % (ví dụ: 15) hoặc để 0 nếu không giảm" class="w-full bg-white border border-rose-300 rounded-lg p-2 font-bold text-rose-600 focus:outline-none focus:ring-1 focus:ring-rose-600">
         </div>
 
-        <!-- TẢI NHIỀU ẢNH SẢN PHẨM (GIAO DIỆN TRỰC QUAN NHƯ TRƯỚC) -->
+        <!-- TẢI NHIỀU ẢNH SẢN PHẨM -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="font-semibold text-neutral-700">Hình Ảnh Sản Phẩm (Thêm nhiều ảnh góc chụp):</label>
@@ -969,30 +980,11 @@
 
         <div class="pt-2 border-t border-neutral-200 flex justify-end space-x-2">
           <button type="button" onclick="closeProductEditModal()" class="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-xl font-semibold">Hủy</button>
-          <button type="submit" class="px-5 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl font-bold shadow">Lưu Sản Phẩm</button>
+          <button type="submit" id="btnSubmitSaveProduct" class="px-5 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl font-bold shadow flex items-center space-x-1.5">
+            <span>Lưu & Đồng Bộ Ngay</span>
+          </button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: XÁC NHẬN XÓA SẢN PHẨM RIÊNG (THAY CHO CONFIRM NGUYÊN THỦY) ================= -->
-  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden bg-neutral-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl relative text-center space-y-4 animate-in zoom-in-95">
-      <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
-        <i data-lucide="trash-2" class="w-6 h-6"></i>
-      </div>
-      <div>
-        <h4 class="font-bold text-base text-neutral-900">Xác Nhận Xóa Sản Phẩm?</h4>
-        <p id="deleteConfirmProductName" class="text-xs text-neutral-500 mt-1">Hành động này sẽ xóa vĩnh viễn món đồ này khỏi website và máy chủ đám mây.</p>
-      </div>
-      <div class="flex items-center space-x-2 pt-2">
-        <button onclick="closeDeleteConfirmModal()" class="flex-1 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold rounded-xl transition">
-          Hủy Bỏ
-        </button>
-        <button id="btnConfirmDeleteAction" onclick="executeDeleteProduct()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow">
-          Xác Nhận Xóa
-        </button>
-      </div>
     </div>
   </div>
 
@@ -1090,7 +1082,7 @@
     let currentSearchTerm = "";
     let currentCurrency = "KRW";
     let currentLanguage = "vi";
-    let activeAdminRole = null; // 'admin' | 'staff' | null
+    let activeAdminRole = null;
     let selectedDetailProduct = null;
     let selectedDetailColor = "";
     let selectedDetailSize = "";
@@ -1098,23 +1090,24 @@
     let appliedCoupon = null;
     let selectedCheckoutCurrencyType = "KRW";
     let checkoutUploadedBillBase64 = "";
-    let currentEditProductImages = []; // Mảng chứa nhiều ảnh của sản phẩm đang sửa/thêm
-    let pendingDeleteProductId = null; // ID sản phẩm đang chờ xóa
+    let currentEditProductImages = [];
 
-    // Tỷ giá dự phòng an toàn
     const EXCHANGE_RATES = {
       KRW: 1,
-      VND: 18.5,    // 1 KRW ≈ 18.5 VND
-      USD: 0.00075  // 1 KRW ≈ 0.00075 USD
+      VND: 18.5,
+      USD: 0.00075
     };
 
-    /* ================= 3. KHỞI CHẠY HỆ THỐNG KHI TẢI TRANG ================= */
+    /* ================= 3. KHỞI CHẠY HỆ THỐNG ================= */
     window.addEventListener('DOMContentLoaded', async () => {
       loadLocalSettings();
       loadLocalOrders();
       initLanguagePreference();
 
-      // Nạp sản phẩm từ đám mây Firebase Singapore
+      // Nạp trước dữ liệu nội bộ đã lưu trong máy tính để tránh màn hình trống
+      loadLocalProductsSafe();
+
+      // Đồng bộ từ đám mây Firebase Singapore
       await syncDataFromFirebase(false);
 
       updateCurrencyDisplay();
@@ -1124,12 +1117,39 @@
       lucide.createIcons();
     });
 
-    /* ================= 4. ĐỒNG BỘ ĐÁM MÂY FIREBASE ================= */
+    /* ================= 4. ĐỒNG BỘ ĐÁM MÂY & BẢO VỆ CHỐNG MẤT DỮ LIỆU ================= */
     function getFirebaseUrl() {
       let url = settings.firebaseUrl || DEFAULT_SETTINGS.firebaseUrl;
       url = url.trim();
       if (!url.endsWith('/')) url += '/';
       return url;
+    }
+
+    function loadLocalProductsSafe() {
+      try {
+        const cached = localStorage.getItem('minhanh_products');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            products = parsed;
+            return;
+          }
+        }
+        // Thử tìm bản sao lưu dự phòng khẩn cấp
+        const backup = localStorage.getItem('minhanh_products_backup');
+        if (backup) {
+          const parsedBackup = JSON.parse(backup);
+          if (Array.isArray(parsedBackup) && parsedBackup.length > 0) {
+            products = parsedBackup;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Lỗi đọc local:', e);
+      }
+      if (products.length === 0) {
+        products = [...DEFAULT_PRODUCTS];
+      }
     }
 
     async function syncDataFromFirebase(showToast) {
@@ -1141,34 +1161,35 @@
         const response = await fetch(`${firebaseUrl}products.json`);
         if (response.ok) {
           const data = await response.json();
-          // Kiểm tra xem đã từng khởi tạo hay chưa để KHÔNG bao giờ tự nạp lại sản phẩm đã xóa
-          const hasInitializedBefore = localStorage.getItem('minhanh_cloud_initialized') === 'true';
 
-          if (data && Array.isArray(data)) {
-            // Đã có dữ liệu thật trên Firebase (kể cả mảng rỗng do bạn xóa hết)
+          if (Array.isArray(data) && data.length > 0) {
+            // Có dữ liệu hợp lệ trên Đám mây -> Cập nhật vào máy và tạo bản sao lưu an toàn
             products = data;
             localStorage.setItem('minhanh_products', JSON.stringify(products));
-            localStorage.setItem('minhanh_cloud_initialized', 'true');
-            if (showToast) showCustomToast(`Đã đồng bộ ${products.length} mẫu quần áo từ đám mây!`, '☁️');
-          } else if (!hasInitializedBefore && (data === null || data === undefined)) {
-            // Chỉ nạp dữ liệu mẫu ĐÚNG 1 LẦN DUY NHẤT khi tạo shop mới tinh
-            await pushProductsToFirebase(DEFAULT_PRODUCTS);
-            products = [...DEFAULT_PRODUCTS];
-            localStorage.setItem('minhanh_products', JSON.stringify(products));
-            localStorage.setItem('minhanh_cloud_initialized', 'true');
-            if (showToast) showCustomToast('Đã khởi tạo kho hàng ban đầu lên Đám Mây!', '🚀');
-          } else {
-            // Trường hợp bạn đã chủ động xóa hết sạch sản phẩm trên kho
-            products = [];
-            localStorage.setItem('minhanh_products', JSON.stringify(products));
-            if (showToast) showCustomToast('Kho hàng hiện đang trống!', '📦');
+            localStorage.setItem('minhanh_products_backup', JSON.stringify(products));
+            if (showToast) showCustomToast(`Đã đồng bộ ${products.length} sản phẩm từ đám mây!`, '☁️');
+          } else if (data === null || (Array.isArray(data) && data.length === 0)) {
+            // Firebase đang rỗng (ví dụ do lỗi mạng hoặc khởi tạo mới)
+            // VAN BẢO VỆ AN TOÀN: Nếu trong máy tính đang có sản phẩm, ta ĐẨY NGƯỢC LÊN ĐÁM MÂY thay vì xóa trắng!
+            if (products.length > 0) {
+              console.log('Firebase rỗng nhưng máy đang có dữ liệu. Đang đẩy dữ liệu máy lên lại đám mây...');
+              await pushProductsToFirebase(products);
+              if (showToast) showCustomToast(`Đã bảo lưu ${products.length} sản phẩm lên Đám Mây an toàn!`, '🛡️');
+            } else {
+              // Cả máy và đám mây đều chưa có gì -> Nạp bộ sản phẩm chuẩn
+              products = [...DEFAULT_PRODUCTS];
+              await pushProductsToFirebase(products);
+              localStorage.setItem('minhanh_products', JSON.stringify(products));
+              localStorage.setItem('minhanh_products_backup', JSON.stringify(products));
+              if (showToast) showCustomToast('Đã khởi tạo kho mẫu lên đám mây!', '🚀');
+            }
           }
         } else {
-          fallbackLocalProducts();
+          // Lỗi HTTP status -> Giữ nguyên dữ liệu hiện có trong máy
+          console.warn('Máy chủ Firebase phản hồi không bình thường, giữ nguyên dữ liệu nội bộ.');
         }
       } catch (err) {
-        console.warn('Lỗi kết nối Firebase, sử dụng bộ nhớ nội bộ:', err);
-        fallbackLocalProducts();
+        console.warn('Mạng chập chờn khi kết nối Firebase, tiếp tục dùng dữ liệu offline:', err);
       } finally {
         if (icon) icon.classList.remove('animate-spin');
         renderProducts();
@@ -1176,26 +1197,55 @@
       }
     }
 
-    function fallbackLocalProducts() {
-      const cached = localStorage.getItem('minhanh_products');
-      if (cached) {
-        try { products = JSON.parse(cached); } catch(e) { products = []; }
-      } else {
-        products = [];
-      }
-    }
-
     async function pushProductsToFirebase(productList) {
       const firebaseUrl = getFirebaseUrl();
       try {
-        await fetch(`${firebaseUrl}products.json`, {
+        const res = await fetch(`${firebaseUrl}products.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(productList || [])
         });
+        if (res.ok) {
+          // Đẩy thành công -> Cập nhật ngay bản backup
+          localStorage.setItem('minhanh_products_backup', JSON.stringify(productList));
+          return true;
+        }
       } catch (e) {
         console.error('Không thể đẩy dữ liệu lên Firebase:', e);
       }
+      return false;
+    }
+
+    async function forcePushLocalToFirebase() {
+      if (products.length === 0) {
+        showCustomToast('Kho hiện không có sản phẩm nào để khóa!', '⚠️');
+        return;
+      }
+      const success = await pushProductsToFirebase(products);
+      if (success) {
+        showCustomToast(`Đã khóa thành công ${products.length} sản phẩm vĩnh viễn lên Firebase!`, '🔒');
+      } else {
+        showCustomToast('Lỗi đường truyền mạng, vui lòng thử lại!', '❌');
+      }
+    }
+
+    function restoreFromEmergencyBackup() {
+      try {
+        const backup = localStorage.getItem('minhanh_products_backup');
+        if (backup) {
+          const parsed = JSON.parse(backup);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            products = parsed;
+            localStorage.setItem('minhanh_products', JSON.stringify(products));
+            pushProductsToFirebase(products);
+            renderAdminProductTable();
+            renderProducts();
+            showCustomToast(`Đã khôi phục thành công ${products.length} sản phẩm từ bản sao lưu dự phòng!`, '✅');
+            return;
+          }
+        }
+      } catch (e) {}
+      showCustomToast('Không tìm thấy bản sao lưu trước đó!', '⚠️');
     }
 
     /* ================= 5. HIỂN THỊ TIỀN TỆ & TÍNH GIÁ ================= */
@@ -1203,7 +1253,6 @@
       const basePrice = Number(product.priceKrw) || 0;
       let discount = 0;
 
-      // Ưu tiên giảm giá riêng lẻ của sản phẩm nếu có
       if (product.discountPercent && Number(product.discountPercent) > 0) {
         discount = Number(product.discountPercent);
       } else if (settings.storewideSaleActive && Number(settings.storewideSalePercent) > 0) {
@@ -1241,9 +1290,7 @@
 
     function updateCurrencyDisplay() {
       const selector = document.getElementById('currencySelector');
-      if (selector) {
-        selector.value = currentCurrency;
-      }
+      if (selector) selector.value = currentCurrency;
     }
 
     /* ================= 6. VẼ DANH SÁCH SẢN PHẨM ================= */
@@ -1254,7 +1301,7 @@
 
       let filtered = products.filter(p => {
         const matchCat = (currentCategory === 'ALL' || p.category === currentCategory);
-        const matchSearch = p.name.toLowerCase().includes(currentSearchTerm.toLowerCase());
+        const matchSearch = p.name ? p.name.toLowerCase().includes(currentSearchTerm.toLowerCase()) : true;
         return matchCat && matchSearch;
       });
 
@@ -1276,12 +1323,13 @@
       container.innerHTML = filtered.map(p => {
         const priceInfo = calculateProductFinalPriceKrw(p);
         const hasSale = priceInfo.discountPercent > 0;
+        const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.imageUrl || 'https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop');
 
         return `
           <div class="group bg-white rounded-2xl sm:rounded-3xl border border-neutral-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
             <!-- Khung ảnh có huy hiệu sale -->
             <div class="relative overflow-hidden bg-neutral-100 aspect-[4/5] cursor-pointer" onclick="openProductDetailModal('${p.id}')">
-              <img src="${p.imageUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop'">
+              <img src="${mainImg}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop'">
               ${hasSale ? `
                 <span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full shadow">
                   -${priceInfo.discountPercent}% SALE
@@ -1333,7 +1381,6 @@
       const titleElem = document.getElementById('currentCategoryTitle');
       if (titleElem) titleElem.innerText = titles[cat] || 'Danh Mục Quần Áo';
 
-      // Cập nhật nút active desktop
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-neutral-900', 'text-white');
         btn.classList.add('text-neutral-600');
@@ -1352,7 +1399,7 @@
       renderProducts();
     }
 
-    /* ================= 7. XEM CHI TIẾT SẢN PHẨM (MODAL) ================= */
+    /* ================= 7. XEM CHI TIẾT SẢN PHẨM ================= */
     function openProductDetailModal(id) {
       const p = products.find(x => x.id === id);
       if (!p) return;
@@ -1362,15 +1409,13 @@
       selectedDetailColor = p.colors && p.colors.length > 0 ? p.colors[0] : "Tiêu chuẩn";
       selectedDetailSize = p.sizes && p.sizes.length > 0 ? p.sizes[0] : "Free Size";
 
-      // Chuẩn hóa danh sách ảnh (nếu sản phẩm có images dạng mảng hoặc imageUrl đơn lẻ)
-      const imageList = (p.images && p.images.length > 0) ? p.images : [p.imageUrl || ''];
+      const imageList = (p.images && p.images.length > 0) ? p.images : [p.imageUrl || 'https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop'];
 
       document.getElementById('detailProductName').innerText = p.name;
       document.getElementById('detailProductCategory').innerText = p.category;
       document.getElementById('detailProductImage').src = imageList[0];
       document.getElementById('detailQuantityDisplay').innerText = detailQuantity;
 
-      // Album ảnh thu nhỏ (thumbnails)
       const thumbContainer = document.getElementById('detailThumbnailsContainer');
       if (thumbContainer) {
         if (imageList.length > 1) {
@@ -1402,7 +1447,6 @@
         badgeElem.classList.add('hidden');
       }
 
-      // Màu sắc
       const colorContainer = document.getElementById('detailColorOptions');
       colorContainer.innerHTML = (p.colors || ['Màu mặc định']).map(c => `
         <button type="button" onclick="selectDetailColor('${c}')" class="detail-color-btn text-xs px-3 py-1.5 rounded-xl border ${c === selectedDetailColor ? 'border-neutral-900 bg-neutral-900 text-white font-bold' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}">
@@ -1410,7 +1454,6 @@
         </button>
       `).join('');
 
-      // Size
       const sizeContainer = document.getElementById('detailSizeOptions');
       sizeContainer.innerHTML = (p.sizes || ['Free Size']).map(s => `
         <button type="button" onclick="selectDetailSize('${s}')" class="detail-size-btn text-xs px-3 py-1.5 rounded-xl border ${s === selectedDetailSize ? 'border-neutral-900 bg-neutral-900 text-white font-bold' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}">
@@ -1418,7 +1461,6 @@
         </button>
       `).join('');
 
-      // Mô tả sản phẩm
       const descElem = document.getElementById('detailProductDescription');
       const descBox = document.getElementById('detailProductDescBox');
       if (descElem && descBox) {
@@ -1496,6 +1538,7 @@
     function addItemToCart(product, color, size, qty) {
       const priceInfo = calculateProductFinalPriceKrw(product);
       const existingIndex = cart.findIndex(item => item.id === product.id && item.color === color && item.size === size);
+      const mainImg = (product.images && product.images.length > 0) ? product.images[0] : product.imageUrl;
 
       if (existingIndex > -1) {
         cart[existingIndex].quantity += qty;
@@ -1505,7 +1548,7 @@
           name: product.name,
           category: product.category,
           priceKrw: priceInfo.finalPrice,
-          imageUrl: product.imageUrl,
+          imageUrl: mainImg,
           color: color,
           size: size,
           quantity: qty
@@ -1583,9 +1626,7 @@
     function updateCartItemQty(index, delta) {
       if (!cart[index]) return;
       cart[index].quantity += delta;
-      if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
-      }
+      if (cart[index].quantity <= 0) cart.splice(index, 1);
       renderCart();
     }
 
@@ -1764,10 +1805,8 @@
       orders.unshift(orderData);
       localStorage.setItem('minhanh_orders', JSON.stringify(orders));
 
-      // Bắn đơn và bill về Telegram
       sendOrderToTelegram(orderData);
 
-      // Xóa giỏ hàng
       cart = [];
       appliedCoupon = null;
       checkoutUploadedBillBase64 = "";
@@ -1882,19 +1921,33 @@
     /* ================= 11. BẢNG SẢN PHẨM & FORM THÊM / SỬA ================= */
     function renderAdminProductTable() {
       const tbody = document.getElementById('adminProductTableBody');
+      const headerCount = document.getElementById('adminProductCountHeader');
+      if (headerCount) headerCount.innerText = products.length;
+
       if (!tbody) return;
 
-      tbody.innerHTML = products.map((p, idx) => {
+      if (products.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="p-6 text-center text-neutral-400">
+              Chưa có sản phẩm nào trong kho. Bấm nút <strong>Khôi Phục Dự Phòng</strong> hoặc thêm mới.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = products.map((p) => {
         const priceInfo = calculateProductFinalPriceKrw(p);
         const hasSale = priceInfo.discountPercent > 0;
-        const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.imageUrl || '');
-        const totalImgs = (p.images && p.images.length > 0) ? p.images.length : (p.imageUrl ? 1 : 0);
+        const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.imageUrl || 'https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop');
+        const totalImgs = (p.images && p.images.length > 0) ? p.images.length : 1;
 
         return `
           <tr class="hover:bg-neutral-50">
             <td class="p-3">
               <div class="relative w-10 h-10">
-                <img src="${mainImg}" class="w-10 h-10 object-cover rounded-lg bg-neutral-200">
+                <img src="${mainImg}" class="w-10 h-10 object-cover rounded-lg bg-neutral-200" onerror="this.src='https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop'">
                 ${totalImgs > 1 ? `<span class="absolute -top-1 -right-1 bg-neutral-900 text-white text-[9px] px-1 rounded font-bold">${totalImgs}</span>` : ''}
               </div>
             </td>
@@ -1950,7 +2003,6 @@
         sizesInput.value = p.sizes ? p.sizes.join(', ') : '';
         if (descInput) descInput.value = p.description || '';
         
-        // Nạp danh sách ảnh đã có
         if (p.images && Array.isArray(p.images) && p.images.length > 0) {
           currentEditProductImages = [...p.images];
         } else if (p.imageUrl) {
@@ -1995,7 +2047,7 @@
 
       let processed = 0;
       files.forEach(file => {
-        compressImage(file, 800, 0.72, (base64) => {
+        compressImage(file, 700, 0.65, (base64) => {
           currentEditProductImages.push(base64);
           processed++;
           if (processed === files.length) {
@@ -2034,6 +2086,12 @@
 
     async function handleSaveProduct(e) {
       e.preventDefault();
+      const saveBtn = document.getElementById('btnSubmitSaveProduct');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerText = 'Đang lưu & đẩy lên mây...';
+      }
+
       const id = document.getElementById('editProductId').value;
       const name = document.getElementById('editProductName').value.trim();
       const category = document.getElementById('editProductCategory').value;
@@ -2045,6 +2103,7 @@
 
       if (currentEditProductImages.length === 0) {
         showCustomToast('Vui lòng chọn ít nhất 1 ảnh sản phẩm!', '⚠️');
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = 'Lưu & Đồng Bộ Ngay'; }
         return;
       }
 
@@ -2052,7 +2111,6 @@
       const allImages = [...currentEditProductImages];
 
       if (id) {
-        // Cập nhật sản phẩm cũ
         const index = products.findIndex(p => p.id === id);
         if (index > -1) {
           products[index] = { 
@@ -2069,7 +2127,6 @@
           };
         }
       } else {
-        // Thêm mới
         const newProduct = {
           id: 'sp-' + Date.now(),
           name, 
@@ -2085,72 +2142,42 @@
         products.unshift(newProduct);
       }
 
+      // Lưu song song vào cả localStorage và bản sao lưu dự phòng
       localStorage.setItem('minhanh_products', JSON.stringify(products));
+      localStorage.setItem('minhanh_products_backup', JSON.stringify(products));
+
+      // Bắn trực tiếp lên Firebase Cloud
       await pushProductsToFirebase(products);
 
       closeProductEditModal();
       renderAdminProductTable();
       renderProducts();
-      showCustomToast('Đã lưu và đồng bộ lên đám mây Firebase thành công!', '☁️');
+      showCustomToast('Đã lưu và khóa dữ liệu lên Đám Mây an toàn!', '🛡️');
+
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Lưu & Đồng Bộ Ngay';
+      }
     }
 
-    // Mở hộp thoại xác nhận xóa (thay vì dùng confirm() bị trình duyệt chặn)
-    function deleteProduct(id) {
+    async function deleteProduct(id) {
       const p = products.find(item => item.id === id);
-      if (!p) return;
-      pendingDeleteProductId = id;
+      const name = p ? `"${p.name}"` : 'sản phẩm này';
 
-      const nameElem = document.getElementById('deleteConfirmProductName');
-      if (nameElem) {
-        nameElem.innerHTML = `Bạn có chắc chắn muốn xóa vĩnh viễn <strong>"${p.name}"</strong> khỏi website và máy chủ đám mây?`;
+      if (!confirm(`Bạn có chắc chắn muốn XÓA VĨNH VIỄN ${name} khỏi kho hàng và máy chủ đám mây không?`)) {
+        return;
       }
 
-      document.getElementById('deleteConfirmModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
+      products = products.filter(item => item.id !== id);
 
-    function closeDeleteConfirmModal() {
-      pendingDeleteProductId = null;
-      document.getElementById('deleteConfirmModal').classList.add('hidden');
-    }
+      localStorage.setItem('minhanh_products', JSON.stringify(products));
+      localStorage.setItem('minhanh_products_backup', JSON.stringify(products));
 
-    async function executeDeleteProduct() {
-      if (!pendingDeleteProductId) return;
-      const id = pendingDeleteProductId;
-      const p = products.find(item => item.id === id);
-      const name = p ? `"${p.name}"` : 'sản phẩm';
+      await pushProductsToFirebase(products);
 
-      const btn = document.getElementById('btnConfirmDeleteAction');
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = 'Đang xóa...';
-      }
-
-      try {
-        // 1. Loại bỏ sản phẩm khỏi danh sách local
-        products = products.filter(item => item.id !== id);
-
-        // 2. Cập nhật vào bộ nhớ máy tính
-        localStorage.setItem('minhanh_products', JSON.stringify(products));
-        localStorage.setItem('minhanh_cloud_initialized', 'true');
-
-        // 3. Đẩy danh sách đã xóa lên Firebase Singapore
-        await pushProductsToFirebase(products);
-
-        // 4. Vẽ lại giao diện
-        closeDeleteConfirmModal();
-        renderAdminProductTable();
-        renderProducts();
-        showCustomToast(`Đã xóa vĩnh viễn ${name} khỏi đám mây!`, '🗑️');
-      } catch (err) {
-        console.error('Lỗi khi xóa:', err);
-        showCustomToast('Xóa thất bại do lỗi kết nối, vui lòng thử lại!', '❌');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = 'Xác Nhận Xóa';
-        }
-      }
+      renderAdminProductTable();
+      renderProducts();
+      showCustomToast(`Đã xóa vĩnh viễn ${name}!`, '🗑️');
     }
 
     /* ================= 12. QUẢN LÝ ĐƠN HÀNG TRONG ADMIN ================= */
@@ -2411,7 +2438,6 @@
       }
     }
 
-    // Hàm nén ảnh tự động thu nhỏ Base64 xuống dưới 150KB
     function compressImage(file, maxWidth, quality, callback) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
@@ -2437,7 +2463,6 @@
       };
     }
 
-    // Đa ngôn ngữ
     const TRANSLATIONS = {
       vi: {
         topBar: "Hỗ trợ giao hàng toàn Hàn Quốc • Đổi size miễn phí trong 3 ngày",
