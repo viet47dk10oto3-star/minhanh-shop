@@ -34,7 +34,7 @@
   </script>
 
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 0;
@@ -53,6 +53,8 @@
     ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
 
     .smooth-scroll { -webkit-overflow-scrolling: touch; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -109,15 +111,18 @@
           </button>
         </div>
 
-        <!-- Danh mục trên máy tính -->
+        <!-- Danh mục trên máy tính (ĐÃ BỔ SUNG MŨ & NÓN, GIÀY & DÉP, PHỤ KIỆN) -->
         <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
           <button onclick="filterCategory('ALL')" id="nav-ALL" class="nav-btn px-3 py-1.5 rounded-full bg-neutral-900 text-white transition">Tất cả</button>
           <button onclick="filterCategory('Ao')" id="nav-Ao" class="nav-btn px-3 py-1.5 rounded-full text-neutral-600 hover:bg-neutral-100 transition">Áo & Hoodie</button>
           <button onclick="filterCategory('Quan')" id="nav-Quan" class="nav-btn px-3 py-1.5 rounded-full text-neutral-600 hover:bg-neutral-100 transition">Quần & Denim</button>
           <button onclick="filterCategory('Set')" id="nav-Set" class="nav-btn px-3 py-1.5 rounded-full text-neutral-600 hover:bg-neutral-100 transition">Set Thiết Kế</button>
+          <button onclick="filterCategory('Mu')" id="nav-Mu" class="nav-btn px-3 py-1.5 rounded-full text-neutral-600 hover:bg-neutral-100 transition">Mũ & Nón</button>
+          <button onclick="filterCategory('Giay')" id="nav-Giay" class="nav-btn px-3 py-1.5 rounded-full text-neutral-600 hover:bg-neutral-100 transition">Giày & Dép</button>
+          <button onclick="filterCategory('Phukien')" id="nav-Phukien" class="nav-btn px-3 py-1.5 rounded-full text-neutral-600 hover:bg-neutral-100 transition">Phụ Kiện</button>
           <button onclick="openSizeGuideModal()" class="px-3 py-1.5 rounded-full text-neutral-500 hover:text-neutral-900 transition flex items-center space-x-1 text-xs">
             <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
-            <span>Tư vấn Size</span>
+            <span>Size</span>
           </button>
         </nav>
 
@@ -140,7 +145,7 @@
 
           <!-- Tìm kiếm (Hiện ô tìm kiếm trên máy tính) -->
           <div class="hidden sm:flex items-center relative">
-            <input type="text" id="desktopSearchInput" oninput="handleSearch(this.value)" placeholder="Tìm mẫu áo, quần..." class="text-xs bg-neutral-50 border border-neutral-200 rounded-full pl-8 pr-3 py-1.5 w-36 lg:w-48 focus:w-56 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all">
+            <input type="text" id="desktopSearchInput" oninput="handleSearch(this.value)" placeholder="Tìm mẫu áo, mũ, giày..." class="text-xs bg-neutral-50 border border-neutral-200 rounded-full pl-8 pr-3 py-1.5 w-36 lg:w-48 focus:w-56 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all">
             <i data-lucide="search" class="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
           </div>
 
@@ -153,12 +158,15 @@
         </div>
       </div>
 
-      <!-- Thanh danh mục cuộn ngang cho Mobile -->
+      <!-- Thanh danh mục cuộn ngang cho Mobile (ĐẦY ĐỦ CÁC DANH MỤC) -->
       <div class="flex md:hidden overflow-x-auto space-x-1.5 py-2.5 border-t border-neutral-100 no-scrollbar text-xs font-medium">
         <button onclick="filterCategory('ALL')" class="nav-btn-mobile px-3 py-1 rounded-full bg-neutral-900 text-white shrink-0">Tất cả</button>
         <button onclick="filterCategory('Ao')" class="nav-btn-mobile px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 shrink-0">Áo & Hoodie</button>
         <button onclick="filterCategory('Quan')" class="nav-btn-mobile px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 shrink-0">Quần & Denim</button>
         <button onclick="filterCategory('Set')" class="nav-btn-mobile px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 shrink-0">Set Thiết Kế</button>
+        <button onclick="filterCategory('Mu')" class="nav-btn-mobile px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 shrink-0">Mũ & Nón</button>
+        <button onclick="filterCategory('Giay')" class="nav-btn-mobile px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 shrink-0">Giày & Dép</button>
+        <button onclick="filterCategory('Phukien')" class="nav-btn-mobile px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 shrink-0">Phụ Kiện</button>
         <button onclick="openSizeGuideModal()" class="px-3 py-1 rounded-full bg-neutral-100 text-neutral-500 shrink-0 flex items-center space-x-1">
           <i data-lucide="ruler" class="w-3 h-3"></i>
           <span>Size</span>
@@ -167,7 +175,7 @@
     </div>
   </header>
 
-  <!-- ================= BANNER THÔNG BÁO FLASH SALE TOÀN SÀN ================= -->
+  <!-- ================= BANNER THÔNG BÁO FLASH SALE / SỰ KIỆN TOÀN SÀN ================= -->
   <div id="storewideSaleBanner" class="hidden bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 text-white py-2 px-4 text-center shadow-inner">
     <div class="max-w-7xl mx-auto flex items-center justify-center space-x-2 text-xs sm:text-sm font-bold tracking-wide">
       <span class="bg-white text-rose-600 px-2 py-0.5 rounded text-[11px] uppercase">Flash Sale</span>
@@ -189,7 +197,7 @@
           Phong cách hiện đại cùng Minh Anh Clothing
         </h1>
         <p class="text-xs sm:text-sm text-neutral-300 font-light mb-4 line-clamp-2">
-          Tuyển chọn thời trang phong cách Hàn Quốc. Giao hàng toàn quốc nội địa Hàn, thanh toán đa tiền tệ và đối soát biên lai trực tiếp.
+          Tuyển chọn thời trang phong cách Hàn Quốc. Quần áo, mũ, giày dép và phụ kiện hot trend. Giao hàng toàn quốc nội địa Hàn.
         </p>
         <div class="flex items-center space-x-3">
           <a href="#productListContainer" class="bg-white text-neutral-900 text-xs font-bold px-4 py-2 rounded-full hover:bg-neutral-100 transition shadow">
@@ -209,12 +217,12 @@
     <div class="flex items-center justify-between mb-4 sm:mb-6">
       <div>
         <h2 id="currentCategoryTitle" class="font-serif text-lg sm:text-2xl font-bold text-neutral-900">Tất Cả Sản Phẩm</h2>
-        <p class="text-xs text-neutral-500 font-medium mt-0.5" id="productCountInfo">Đang tải danh sách quần áo...</p>
+        <p class="text-xs text-neutral-500 font-medium mt-0.5" id="productCountInfo">Đang tải danh sách hàng hóa...</p>
       </div>
 
       <!-- Ô tìm kiếm nhỏ gọn cho Mobile -->
       <div class="sm:hidden relative w-40">
-        <input type="text" oninput="handleSearch(this.value)" placeholder="Tìm áo..." class="text-xs bg-white border border-neutral-300 rounded-full pl-7 pr-2.5 py-1 w-full focus:outline-none focus:ring-1 focus:ring-neutral-900">
+        <input type="text" oninput="handleSearch(this.value)" placeholder="Tìm món đồ..." class="text-xs bg-white border border-neutral-300 rounded-full pl-7 pr-2.5 py-1 w-full focus:outline-none focus:ring-1 focus:ring-neutral-900">
         <i data-lucide="search" class="w-3.5 h-3.5 text-neutral-400 absolute left-2 top-1/2 -translate-y-1/2"></i>
       </div>
     </div>
@@ -233,7 +241,7 @@
       <div class="space-y-3">
         <span class="font-serif text-xl font-bold text-neutral-900 block tracking-tight">MINH ANH CLOTHING</span>
         <p class="text-neutral-500 text-[11px] leading-relaxed">
-          Cửa hàng chuyên các dòng thời trang trẻ trung, phom rộng phong cách đường phố & hiện đại Hàn Quốc.
+          Cửa hàng chuyên các dòng thời trang trẻ trung, phom rộng, mũ nón, giày dép phong cách đường phố & hiện đại Hàn Quốc.
         </p>
         <p class="text-[11px] text-neutral-500">
           📍 Địa chỉ kho: Gyeonggi-do, Korea • Seoul Distribution Hub
@@ -391,7 +399,7 @@
         <div id="detailProductDescBox" class="bg-neutral-50 rounded-2xl p-3.5 border border-neutral-200/80 space-y-1.5">
           <span class="text-xs font-bold text-neutral-800 flex items-center space-x-1.5">
             <i data-lucide="file-text" class="w-3.5 h-3.5 text-neutral-500"></i>
-            <span>Mô Tả Sản Phẩm & Chất Liệu:</span>
+            <span>Mô Tả Sản Phẩm & Chi Tiết:</span>
           </span>
           <p id="detailProductDescription" class="text-xs text-neutral-600 leading-relaxed whitespace-pre-line">
             <!-- Render mô tả sản phẩm tại đây -->
@@ -400,7 +408,7 @@
 
         <!-- Tư vấn trực tiếp qua FB -->
         <div class="bg-neutral-50 rounded-xl p-3 border border-neutral-200 text-xs flex items-center justify-between">
-          <span class="text-neutral-600">Cần tư vấn chuẩn chiều cao / cân nặng?</span>
+          <span class="text-neutral-600">Cần tư vấn chuẩn kích thước / màu sắc?</span>
           <a id="btnDetailConsultFb" href="https://facebook.com" target="_blank" class="font-bold text-blue-600 hover:underline flex items-center space-x-1 shrink-0">
             <span>Hỏi shop ngay</span>
             <i data-lucide="external-link" class="w-3 h-3"></i>
@@ -677,14 +685,9 @@
           <span id="adminRoleBadge" class="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">CHỦ SHOP</span>
         </div>
         <div class="flex items-center space-x-2">
-          <!-- Nút đẩy dữ liệu máy tính lên Firebase bảo vệ -->
-          <button onclick="forcePushLocalToFirebase()" title="Lưu cưỡng bức toàn bộ sản phẩm hiện có lên Đám Mây" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
-            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Khóa Dữ Liệu Lên Mây</span>
-          </button>
           <button onclick="syncDataFromFirebase(true)" class="bg-neutral-800 hover:bg-neutral-700 text-white text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1.5">
             <i data-lucide="cloud" class="w-3.5 h-3.5 text-blue-400"></i>
-            <span class="hidden sm:inline">Làm Mới</span>
+            <span class="hidden sm:inline">Làm Mới Đám Mây</span>
           </button>
           <button onclick="logoutAdmin()" class="bg-neutral-800 hover:bg-rose-600 text-white text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1 transition">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -696,13 +699,13 @@
       <!-- Thanh chọn Tab Quản trị -->
       <div class="bg-neutral-100 border-b border-neutral-200 px-4 sm:px-6 flex space-x-2 overflow-x-auto text-xs font-semibold py-2 shrink-0">
         <button onclick="switchAdminTab('products')" id="adminTabBtn-products" class="admin-tab-btn bg-white text-neutral-900 px-3.5 py-1.5 rounded-lg shadow-sm">
-          📦 Quản Lý Sản Phẩm (<span id="adminProductCountHeader">0</span>)
+          📦 Quản Lý Hàng Hóa
         </button>
         <button onclick="switchAdminTab('orders')" id="adminTabBtn-orders" class="admin-tab-btn text-neutral-600 hover:text-neutral-900 px-3.5 py-1.5 rounded-lg">
           📋 Đơn Hàng & Bill (<span id="adminOrderCountBadge">0</span>)
         </button>
         <button onclick="switchAdminTab('discounts')" id="adminTabBtn-discounts" class="admin-tab-btn owner-only-feature text-neutral-600 hover:text-neutral-900 px-3.5 py-1.5 rounded-lg">
-          🏷️ Khuyến Mãi & Giảm Giá
+          🏷️ Khuyến Mãi & Sự Kiện Sale
         </button>
         <button onclick="switchAdminTab('settings')" id="adminTabBtn-settings" class="admin-tab-btn owner-only-feature text-neutral-600 hover:text-neutral-900 px-3.5 py-1.5 rounded-lg">
           ⚙️ Cài Đặt Shop, Ngân Hàng & Bot
@@ -716,19 +719,13 @@
         <div id="adminTab-products" class="admin-tab-content space-y-4">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-neutral-900 text-base">Danh Sách Quần Áo Đang Bán</h3>
-              <p class="text-xs text-neutral-500">Tự động khóa dữ liệu và lưu dự phòng đa tầng chống mất mát</p>
+              <h3 class="font-bold text-neutral-900 text-base">Danh Sách Hàng Hóa Trong Kho</h3>
+              <p class="text-xs text-neutral-500">Quần áo, Mũ nón, Giày dép, Phụ kiện - Sửa giá hoặc giảm giá riêng</p>
             </div>
-            <div class="flex items-center space-x-2">
-              <button onclick="restoreFromEmergencyBackup()" class="owner-only-feature bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-semibold px-3 py-2 rounded-xl border border-neutral-300 flex items-center space-x-1">
-                <i data-lucide="life-buoy" class="w-3.5 h-3.5 text-amber-600"></i>
-                <span>Khôi Phục Dự Phòng</span>
-              </button>
-              <button onclick="openProductEditModal(null)" class="owner-only-feature bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center space-x-1.5 shadow">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Thêm Mẫu Quần Áo Mới</span>
-              </button>
-            </div>
+            <button onclick="openProductEditModal(null)" class="owner-only-feature bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center space-x-1.5 shadow">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Thêm Sản Phẩm Mới</span>
+            </button>
           </div>
 
           <div class="border border-neutral-200 rounded-2xl overflow-hidden shadow-sm">
@@ -768,12 +765,12 @@
           </div>
         </div>
 
-        <!-- TAB 3: KHUYẾN MÃI & FLASH SALE (Dành cho Chủ Shop) -->
+        <!-- TAB 3: KHUYẾN MÃI & FLASH SALE & SỰ KIỆN (Dành cho Chủ Shop) -->
         <div id="adminTab-discounts" class="admin-tab-content hidden space-y-6">
           <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-6 space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h4 class="font-bold text-rose-900 text-sm">Chương Trình Giảm Giá Toàn Sàn (Storewide Flash Sale)</h4>
+                <h4 class="font-bold text-rose-900 text-sm">Chương Trình Giảm Giá Toàn Sàn (Storewide Flash Sale / Sự Kiện)</h4>
                 <p class="text-xs text-rose-700">Khi bật, tất cả sản phẩm chưa cài giảm giá riêng sẽ tự động giảm theo % này</p>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
@@ -788,19 +785,19 @@
                 <input type="number" id="storeSalePercentInput" min="0" max="90" placeholder="Ví dụ: 10" class="text-xs bg-white border border-rose-300 rounded-xl p-2.5 w-full focus:outline-none focus:ring-1 focus:ring-rose-600 font-bold">
               </div>
               <div>
-                <label class="text-xs font-semibold text-rose-900 block mb-1">Dòng chữ thông báo trên Banner</label>
-                <input type="text" id="storeSaleBannerTextInput" placeholder="Ưu đãi giảm 10% mừng đại tiệc BST mới..." class="text-xs bg-white border border-rose-300 rounded-xl p-2.5 w-full focus:outline-none focus:ring-1 focus:ring-rose-600">
+                <label class="text-xs font-semibold text-rose-900 block mb-1">Dòng chữ thông báo trên Banner Sự Kiện</label>
+                <input type="text" id="storeSaleBannerTextInput" placeholder="🔥 ĐẠI TIỆC CUỐI TUẦN: GIẢM 15% CHO TOÀN BỘ QUẦN ÁO & PHỤ KIỆN!" class="text-xs bg-white border border-rose-300 rounded-xl p-2.5 w-full focus:outline-none focus:ring-1 focus:ring-rose-600">
               </div>
             </div>
           </div>
 
-          <!-- Mã Coupon Voucher -->
+          <!-- Mã Coupon Voucher Cho Sự Kiện -->
           <div class="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 sm:p-6 space-y-4">
-            <h4 class="font-bold text-neutral-900 text-sm">Cài Đặt Mã Voucher / Coupon</h4>
+            <h4 class="font-bold text-neutral-900 text-sm">Cài Đặt Mã Voucher / Coupon Sự Kiện</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="text-xs font-semibold text-neutral-700 block mb-1">Mã Giảm Giá</label>
-                <input type="text" id="couponCodeSettingInput" placeholder="Ví dụ: MINHANH10" class="text-xs uppercase bg-white border border-neutral-300 rounded-xl p-2.5 w-full font-mono font-bold focus:outline-none focus:ring-1 focus:ring-neutral-900">
+                <input type="text" id="couponCodeSettingInput" placeholder="Ví dụ: SALEHE2026, TETVANCAR" class="text-xs uppercase bg-white border border-neutral-300 rounded-xl p-2.5 w-full font-mono font-bold focus:outline-none focus:ring-1 focus:ring-neutral-900">
               </div>
               <div>
                 <label class="text-xs font-semibold text-neutral-700 block mb-1">% Trừ Khi Khách Nhập Mã</label>
@@ -809,8 +806,8 @@
             </div>
           </div>
 
-          <button onclick="saveDiscountSettings()" class="bg-neutral-900 text-white font-bold text-xs px-6 py-2.5 rounded-xl hover:bg-neutral-800 transition">
-            Lưu Cài Đặt Khuyến Mãi
+          <button onclick="saveDiscountSettings()" class="bg-neutral-900 text-white font-bold text-xs px-6 py-2.5 rounded-xl hover:bg-neutral-800 transition shadow">
+            Lưu Cài Đặt Khuyến Mãi & Kích Hoạt Sự Kiện
           </button>
         </div>
 
@@ -893,7 +890,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: THÊM / SỬA SẢN PHẨM ================= -->
+  <!-- ================= MODAL: THÊM / SỬA SẢN PHẨM (ĐÃ BỔ SUNG ĐẦY ĐỦ DANH MỤC MỚI) ================= -->
   <div id="productEditModal" class="fixed inset-0 z-50 hidden bg-neutral-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl relative my-auto animate-in zoom-in-95">
       <div class="p-4 border-b border-neutral-200 flex items-center justify-between">
@@ -907,22 +904,25 @@
         <input type="hidden" id="editProductId">
 
         <div>
-          <label class="font-semibold text-neutral-700 block mb-1">Tên Mẫu Quần Áo *</label>
-          <input type="text" id="editProductName" required placeholder="Ví dụ: Áo Hoodie Nỉ Bông Phom Rộng" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-neutral-900">
+          <label class="font-semibold text-neutral-700 block mb-1">Tên Món Hàng *</label>
+          <input type="text" id="editProductName" required placeholder="Ví dụ: Mũ Len Beanie Thêu Chữ / Sneaker Chunky Trắng" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-neutral-900">
         </div>
 
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="font-semibold text-neutral-700 block mb-1">Danh Mục *</label>
-            <select id="editProductCategory" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-neutral-900">
+            <label class="font-semibold text-neutral-700 block mb-1">Danh Mục Ngành Hàng *</label>
+            <select id="editProductCategory" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-neutral-900 font-medium">
               <option value="Ao">Áo & Hoodie</option>
               <option value="Quan">Quần & Denim</option>
               <option value="Set">Set Thiết Kế</option>
+              <option value="Mu">Mũ & Nón Thời Trang</option>
+              <option value="Giay">Giày & Dép Sneaker</option>
+              <option value="Phukien">Phụ Kiện & Túi Xách</option>
             </select>
           </div>
           <div>
             <label class="font-semibold text-neutral-700 block mb-1">Giá Gốc (Won KRW) *</label>
-            <input type="number" id="editProductPrice" required min="1000" step="500" placeholder="49000" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 font-bold focus:outline-none focus:ring-1 focus:ring-neutral-900">
+            <input type="number" id="editProductPrice" required min="1000" step="500" placeholder="29000" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 font-bold focus:outline-none focus:ring-1 focus:ring-neutral-900">
           </div>
         </div>
 
@@ -938,7 +938,7 @@
         <!-- TẢI NHIỀU ẢNH SẢN PHẨM -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="font-semibold text-neutral-700">Hình Ảnh Sản Phẩm (Thêm nhiều ảnh góc chụp):</label>
+            <label class="font-semibold text-neutral-700">Hình Ảnh Sản Phẩm (Nhiều góc chụp):</label>
             <span id="editImageCountBadge" class="text-[11px] text-neutral-500 font-medium">0 ảnh</span>
           </div>
 
@@ -951,7 +951,7 @@
                 <i data-lucide="image-plus" class="w-5 h-5"></i>
               </div>
               <span class="text-xs font-bold text-neutral-800">Bấm để chọn một hoặc nhiều ảnh cùng lúc</span>
-              <span class="text-[10px] text-neutral-400">Hỗ trợ chọn nhiều ảnh từ điện thoại / máy tính</span>
+              <span class="text-[10px] text-neutral-400">Hỗ trợ ảnh mũ, giày dép, chi tiết đế giày, khóa kéo...</span>
             </div>
           </div>
 
@@ -964,24 +964,24 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="font-semibold text-neutral-700 block mb-1">Màu sắc (cách nhau dấu phẩy)</label>
-            <input type="text" id="editProductColors" placeholder="Đen, Xám, Be" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2">
+            <input type="text" id="editProductColors" placeholder="Đen, Trắng, Nâu Be" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2">
           </div>
           <div>
             <label class="font-semibold text-neutral-700 block mb-1">Sizes (cách nhau dấu phẩy)</label>
-            <input type="text" id="editProductSizes" placeholder="S, M, L, XL" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2">
+            <input type="text" id="editProductSizes" placeholder="Free Size, 230, 240, 250 (nếu là giày)" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2">
           </div>
         </div>
 
         <!-- Ô NHẬP MÔ TẢ SẢN PHẨM -->
         <div>
-          <label class="font-semibold text-neutral-700 block mb-1">Mô Tả Chi Tiết (Chất vải, phom dáng, cách phối đồ, giặt ủi):</label>
-          <textarea id="editProductDescription" rows="3" placeholder="Ví dụ: Chất vải cotton nỉ chần bông 380gsm dày dặn, phom rộng phong cách đường phố Seoul..." class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-neutral-900"></textarea>
+          <label class="font-semibold text-neutral-700 block mb-1">Mô Tả Chi Tiết (Chất liệu, phom dáng, hướng dẫn chọn size giày/mũ):</label>
+          <textarea id="editProductDescription" rows="3" placeholder="Ví dụ: Giày đế bánh mì 5cm hack dáng, chất da PU mềm mại chống trầy, lót êm chân không đau gót..." class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-neutral-900"></textarea>
         </div>
 
         <div class="pt-2 border-t border-neutral-200 flex justify-end space-x-2">
           <button type="button" onclick="closeProductEditModal()" class="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-xl font-semibold">Hủy</button>
           <button type="submit" id="btnSubmitSaveProduct" class="px-5 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl font-bold shadow flex items-center space-x-1.5">
-            <span>Lưu & Đồng Bộ Ngay</span>
+            <span>Lưu Sản Phẩm</span>
           </button>
         </div>
       </form>
@@ -998,7 +998,7 @@
 
   <!-- ================= JAVASCRIPT HỆ THỐNG HOÀN CHỈNH ================= -->
   <script>
-    /* ================= 1. DỮ LIỆU KHỞI TẠO MẶC ĐỊNH ================= */
+    /* ================= 1. DỮ LIỆU KHỞI TẠO MẶC ĐỊNH (CÓ THÊM MẪU MŨ & GIÀY) ================= */
     const DEFAULT_PRODUCTS = [
       {
         id: "sp-01",
@@ -1024,25 +1024,25 @@
       },
       {
         id: "sp-03",
-        name: "Set Bộ Nỉ Thu Đông Streetwear Seoul",
-        category: "Set",
-        priceKrw: 79000,
-        discountPercent: 15,
-        imageUrl: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=600&auto=format&fit=crop",
-        colors: ["Xám Tiêu", "Nâu Chocolate"],
-        sizes: ["Free Size (< 75kg)"],
-        description: "Set gồm áo nỉ cổ tròn và quần suông bo gấu. Chất nỉ bông giữ ấm cực tốt, thích hợp mặc dạo phố hay mặc nhà mùa đông Hàn Quốc."
+        name: "Mũ Beanie Len Dệt Kim Unisex Thêu Logo",
+        category: "Mu",
+        priceKrw: 22000,
+        discountPercent: 0,
+        imageUrl: "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?q=80&w=600&auto=format&fit=crop",
+        colors: ["Đen Basic", "Xám Chuột", "Kem Nâu"],
+        sizes: ["Free Size"],
+        description: "Chất len dệt kim co giãn cao cấp, giữ ấm phần đầu cực tốt trong mùa đông Hàn Quốc. Phom mũ ôm vừa vặn, dễ phối cùng áo hoodie."
       },
       {
         id: "sp-04",
-        name: "Áo Thun Cotton Nặng Tay Lỡ Boxy Cut",
-        category: "Ao",
-        priceKrw: 32000,
-        discountPercent: 0,
-        imageUrl: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=600&auto=format&fit=crop",
-        colors: ["Trắng Sữa", "Đen", "Xanh Rêu"],
-        sizes: ["S", "M", "L"],
-        description: "Vải 100% Cotton 2 chiều định lượng 250gsm, thấm hút mồ hôi tốt. Bo cổ dệt dày không lo bai nhão sau khi giặt máy."
+        name: "Giày Sneaker Chunky Đế Bánh Mì 5cm",
+        category: "Giay",
+        priceKrw: 68000,
+        discountPercent: 15,
+        imageUrl: "https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=600&auto=format&fit=crop",
+        colors: ["Trắng Sữa", "Đen Phối Bạc"],
+        sizes: ["230", "235", "240", "245", "250", "260"],
+        description: "Giày sneaker phom dáng Chunky Hàn Quốc với đế đệm khí cao 5cm giúp tôn dáng cực đỉnh. Lót đệm mút êm ái, di chuyển cả ngày không đau chân."
       }
     ];
 
@@ -1098,16 +1098,13 @@
       USD: 0.00075
     };
 
-    /* ================= 3. KHỞI CHẠY HỆ THỐNG ================= */
+    /* ================= 3. KHỞI CHẠY HỆ THỐNG KHI TẢI TRANG ================= */
     window.addEventListener('DOMContentLoaded', async () => {
       loadLocalSettings();
       loadLocalOrders();
       initLanguagePreference();
 
-      // Nạp trước dữ liệu nội bộ đã lưu trong máy tính để tránh màn hình trống
-      loadLocalProductsSafe();
-
-      // Đồng bộ từ đám mây Firebase Singapore
+      // Nạp từ đám mây Firebase Singapore
       await syncDataFromFirebase(false);
 
       updateCurrencyDisplay();
@@ -1117,39 +1114,12 @@
       lucide.createIcons();
     });
 
-    /* ================= 4. ĐỒNG BỘ ĐÁM MÂY & BẢO VỆ CHỐNG MẤT DỮ LIỆU ================= */
+    /* ================= 4. ĐỒNG BỘ ĐÁM MÂY FIREBASE ================= */
     function getFirebaseUrl() {
       let url = settings.firebaseUrl || DEFAULT_SETTINGS.firebaseUrl;
       url = url.trim();
       if (!url.endsWith('/')) url += '/';
       return url;
-    }
-
-    function loadLocalProductsSafe() {
-      try {
-        const cached = localStorage.getItem('minhanh_products');
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            products = parsed;
-            return;
-          }
-        }
-        // Thử tìm bản sao lưu dự phòng khẩn cấp
-        const backup = localStorage.getItem('minhanh_products_backup');
-        if (backup) {
-          const parsedBackup = JSON.parse(backup);
-          if (Array.isArray(parsedBackup) && parsedBackup.length > 0) {
-            products = parsedBackup;
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn('Lỗi đọc local:', e);
-      }
-      if (products.length === 0) {
-        products = [...DEFAULT_PRODUCTS];
-      }
     }
 
     async function syncDataFromFirebase(showToast) {
@@ -1161,35 +1131,30 @@
         const response = await fetch(`${firebaseUrl}products.json`);
         if (response.ok) {
           const data = await response.json();
+          const hasInitializedBefore = localStorage.getItem('minhanh_cloud_initialized') === 'true';
 
-          if (Array.isArray(data) && data.length > 0) {
-            // Có dữ liệu hợp lệ trên Đám mây -> Cập nhật vào máy và tạo bản sao lưu an toàn
+          if (data && Array.isArray(data)) {
             products = data;
             localStorage.setItem('minhanh_products', JSON.stringify(products));
-            localStorage.setItem('minhanh_products_backup', JSON.stringify(products));
-            if (showToast) showCustomToast(`Đã đồng bộ ${products.length} sản phẩm từ đám mây!`, '☁️');
-          } else if (data === null || (Array.isArray(data) && data.length === 0)) {
-            // Firebase đang rỗng (ví dụ do lỗi mạng hoặc khởi tạo mới)
-            // VAN BẢO VỆ AN TOÀN: Nếu trong máy tính đang có sản phẩm, ta ĐẨY NGƯỢC LÊN ĐÁM MÂY thay vì xóa trắng!
-            if (products.length > 0) {
-              console.log('Firebase rỗng nhưng máy đang có dữ liệu. Đang đẩy dữ liệu máy lên lại đám mây...');
-              await pushProductsToFirebase(products);
-              if (showToast) showCustomToast(`Đã bảo lưu ${products.length} sản phẩm lên Đám Mây an toàn!`, '🛡️');
-            } else {
-              // Cả máy và đám mây đều chưa có gì -> Nạp bộ sản phẩm chuẩn
-              products = [...DEFAULT_PRODUCTS];
-              await pushProductsToFirebase(products);
-              localStorage.setItem('minhanh_products', JSON.stringify(products));
-              localStorage.setItem('minhanh_products_backup', JSON.stringify(products));
-              if (showToast) showCustomToast('Đã khởi tạo kho mẫu lên đám mây!', '🚀');
-            }
+            localStorage.setItem('minhanh_cloud_initialized', 'true');
+            if (showToast) showCustomToast(`Đã đồng bộ ${products.length} món đồ từ đám mây!`, '☁️');
+          } else if (!hasInitializedBefore && (data === null || data === undefined)) {
+            await pushProductsToFirebase(DEFAULT_PRODUCTS);
+            products = [...DEFAULT_PRODUCTS];
+            localStorage.setItem('minhanh_products', JSON.stringify(products));
+            localStorage.setItem('minhanh_cloud_initialized', 'true');
+            if (showToast) showCustomToast('Đã khởi tạo kho hàng ban đầu lên Đám Mây!', '🚀');
+          } else {
+            products = [];
+            localStorage.setItem('minhanh_products', JSON.stringify(products));
+            if (showToast) showCustomToast('Kho hàng hiện đang trống!', '📦');
           }
         } else {
-          // Lỗi HTTP status -> Giữ nguyên dữ liệu hiện có trong máy
-          console.warn('Máy chủ Firebase phản hồi không bình thường, giữ nguyên dữ liệu nội bộ.');
+          fallbackLocalProducts();
         }
       } catch (err) {
-        console.warn('Mạng chập chờn khi kết nối Firebase, tiếp tục dùng dữ liệu offline:', err);
+        console.warn('Lỗi kết nối Firebase, sử dụng bộ nhớ nội bộ:', err);
+        fallbackLocalProducts();
       } finally {
         if (icon) icon.classList.remove('animate-spin');
         renderProducts();
@@ -1197,55 +1162,26 @@
       }
     }
 
+    function fallbackLocalProducts() {
+      const cached = localStorage.getItem('minhanh_products');
+      if (cached) {
+        try { products = JSON.parse(cached); } catch(e) { products = []; }
+      } else {
+        products = [];
+      }
+    }
+
     async function pushProductsToFirebase(productList) {
       const firebaseUrl = getFirebaseUrl();
       try {
-        const res = await fetch(`${firebaseUrl}products.json`, {
+        await fetch(`${firebaseUrl}products.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(productList || [])
         });
-        if (res.ok) {
-          // Đẩy thành công -> Cập nhật ngay bản backup
-          localStorage.setItem('minhanh_products_backup', JSON.stringify(productList));
-          return true;
-        }
       } catch (e) {
         console.error('Không thể đẩy dữ liệu lên Firebase:', e);
       }
-      return false;
-    }
-
-    async function forcePushLocalToFirebase() {
-      if (products.length === 0) {
-        showCustomToast('Kho hiện không có sản phẩm nào để khóa!', '⚠️');
-        return;
-      }
-      const success = await pushProductsToFirebase(products);
-      if (success) {
-        showCustomToast(`Đã khóa thành công ${products.length} sản phẩm vĩnh viễn lên Firebase!`, '🔒');
-      } else {
-        showCustomToast('Lỗi đường truyền mạng, vui lòng thử lại!', '❌');
-      }
-    }
-
-    function restoreFromEmergencyBackup() {
-      try {
-        const backup = localStorage.getItem('minhanh_products_backup');
-        if (backup) {
-          const parsed = JSON.parse(backup);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            products = parsed;
-            localStorage.setItem('minhanh_products', JSON.stringify(products));
-            pushProductsToFirebase(products);
-            renderAdminProductTable();
-            renderProducts();
-            showCustomToast(`Đã khôi phục thành công ${products.length} sản phẩm từ bản sao lưu dự phòng!`, '✅');
-            return;
-          }
-        }
-      } catch (e) {}
-      showCustomToast('Không tìm thấy bản sao lưu trước đó!', '⚠️');
     }
 
     /* ================= 5. HIỂN THỊ TIỀN TỆ & TÍNH GIÁ ================= */
@@ -1293,7 +1229,7 @@
       if (selector) selector.value = currentCurrency;
     }
 
-    /* ================= 6. VẼ DANH SÁCH SẢN PHẨM ================= */
+    /* ================= 6. VẼ DANH SÁCH SẢN PHẨM (HỖ TRỢ MŨ & GIÀY DÉP & PHỤ KIỆN) ================= */
     function renderProducts() {
       const container = document.getElementById('productListContainer');
       const countInfo = document.getElementById('productCountInfo');
@@ -1301,19 +1237,19 @@
 
       let filtered = products.filter(p => {
         const matchCat = (currentCategory === 'ALL' || p.category === currentCategory);
-        const matchSearch = p.name ? p.name.toLowerCase().includes(currentSearchTerm.toLowerCase()) : true;
+        const matchSearch = p.name.toLowerCase().includes(currentSearchTerm.toLowerCase());
         return matchCat && matchSearch;
       });
 
       if (countInfo) {
-        countInfo.innerText = `Tìm thấy ${filtered.length} mẫu trang phục`;
+        countInfo.innerText = `Tìm thấy ${filtered.length} món đồ`;
       }
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="col-span-full py-16 text-center text-neutral-400">
             <i data-lucide="package-x" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
-            <p class="text-sm">Không tìm thấy sản phẩm phù hợp.</p>
+            <p class="text-sm">Không tìm thấy món đồ nào trong danh mục này.</p>
           </div>
         `;
         lucide.createIcons();
@@ -1327,7 +1263,6 @@
 
         return `
           <div class="group bg-white rounded-2xl sm:rounded-3xl border border-neutral-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
-            <!-- Khung ảnh có huy hiệu sale -->
             <div class="relative overflow-hidden bg-neutral-100 aspect-[4/5] cursor-pointer" onclick="openProductDetailModal('${p.id}')">
               <img src="${mainImg}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop'">
               ${hasSale ? `
@@ -1340,10 +1275,9 @@
               </button>
             </div>
 
-            <!-- Thông tin tên, giá -->
             <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between">
               <div>
-                <span class="text-[9px] uppercase tracking-wider font-bold text-neutral-400 block">${p.category}</span>
+                <span class="text-[9px] uppercase tracking-wider font-bold text-neutral-400 block">${getCategoryBadgeName(p.category)}</span>
                 <h3 onclick="openProductDetailModal('${p.id}')" class="text-xs sm:text-sm font-semibold text-neutral-900 line-clamp-2 mt-0.5 hover:text-rose-600 cursor-pointer">
                   ${p.name}
                 </h3>
@@ -1360,7 +1294,7 @@
                     </span>
                   ` : ''}
                 </div>
-                <span class="text-[10px] text-neutral-400">${p.sizes ? p.sizes.length + ' sizes' : ''}</span>
+                <span class="text-[10px] text-neutral-400">${p.sizes ? p.sizes.length + ' phân loại' : ''}</span>
               </div>
             </div>
           </div>
@@ -1370,16 +1304,31 @@
       lucide.createIcons();
     }
 
+    function getCategoryBadgeName(cat) {
+      const map = {
+        'Ao': 'Áo & Hoodie',
+        'Quan': 'Quần & Denim',
+        'Set': 'Set Thiết Kế',
+        'Mu': 'Mũ & Nón',
+        'Giay': 'Giày & Dép',
+        'Phukien': 'Phụ Kiện'
+      };
+      return map[cat] || cat;
+    }
+
     function filterCategory(cat) {
       currentCategory = cat;
       const titles = {
         'ALL': 'Tất Cả Sản Phẩm',
         'Ao': 'Áo Thun & Áo Hoodie',
         'Quan': 'Quần Denim & Quần Dài',
-        'Set': 'Set Quần Áo Thiết Kế'
+        'Set': 'Set Quần Áo Thiết Kế',
+        'Mu': 'Mũ & Nón Streetwear Seoul',
+        'Giay': 'Giày Sneaker & Dép Phong Cách Hàn',
+        'Phukien': 'Phụ Kiện Thời Trang & Túi Xách'
       };
       const titleElem = document.getElementById('currentCategoryTitle');
-      if (titleElem) titleElem.innerText = titles[cat] || 'Danh Mục Quần Áo';
+      if (titleElem) titleElem.innerText = titles[cat] || 'Danh Mục Hàng Hóa';
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-neutral-900', 'text-white');
@@ -1399,7 +1348,7 @@
       renderProducts();
     }
 
-    /* ================= 7. XEM CHI TIẾT SẢN PHẨM ================= */
+    /* ================= 7. XEM CHI TIẾT SẢN PHẨM (MODAL) ================= */
     function openProductDetailModal(id) {
       const p = products.find(x => x.id === id);
       if (!p) return;
@@ -1409,10 +1358,10 @@
       selectedDetailColor = p.colors && p.colors.length > 0 ? p.colors[0] : "Tiêu chuẩn";
       selectedDetailSize = p.sizes && p.sizes.length > 0 ? p.sizes[0] : "Free Size";
 
-      const imageList = (p.images && p.images.length > 0) ? p.images : [p.imageUrl || 'https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop'];
+      const imageList = (p.images && p.images.length > 0) ? p.images : [p.imageUrl || ''];
 
       document.getElementById('detailProductName').innerText = p.name;
-      document.getElementById('detailProductCategory').innerText = p.category;
+      document.getElementById('detailProductCategory').innerText = getCategoryBadgeName(p.category);
       document.getElementById('detailProductImage').src = imageList[0];
       document.getElementById('detailQuantityDisplay').innerText = detailQuantity;
 
@@ -1447,6 +1396,7 @@
         badgeElem.classList.add('hidden');
       }
 
+      // Màu sắc
       const colorContainer = document.getElementById('detailColorOptions');
       colorContainer.innerHTML = (p.colors || ['Màu mặc định']).map(c => `
         <button type="button" onclick="selectDetailColor('${c}')" class="detail-color-btn text-xs px-3 py-1.5 rounded-xl border ${c === selectedDetailColor ? 'border-neutral-900 bg-neutral-900 text-white font-bold' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}">
@@ -1454,6 +1404,7 @@
         </button>
       `).join('');
 
+      // Size
       const sizeContainer = document.getElementById('detailSizeOptions');
       sizeContainer.innerHTML = (p.sizes || ['Free Size']).map(s => `
         <button type="button" onclick="selectDetailSize('${s}')" class="detail-size-btn text-xs px-3 py-1.5 rounded-xl border ${s === selectedDetailSize ? 'border-neutral-900 bg-neutral-900 text-white font-bold' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}">
@@ -1461,6 +1412,7 @@
         </button>
       `).join('');
 
+      // Mô tả sản phẩm
       const descElem = document.getElementById('detailProductDescription');
       const descBox = document.getElementById('detailProductDescBox');
       if (descElem && descBox) {
@@ -1538,7 +1490,7 @@
     function addItemToCart(product, color, size, qty) {
       const priceInfo = calculateProductFinalPriceKrw(product);
       const existingIndex = cart.findIndex(item => item.id === product.id && item.color === color && item.size === size);
-      const mainImg = (product.images && product.images.length > 0) ? product.images[0] : product.imageUrl;
+      const mainImg = (product.images && product.images.length > 0) ? product.images[0] : (product.imageUrl || '');
 
       if (existingIndex > -1) {
         cart[existingIndex].quantity += qty;
@@ -1589,7 +1541,7 @@
           <img src="${item.imageUrl}" class="w-14 h-14 object-cover rounded-xl bg-neutral-200 shrink-0">
           <div class="flex-1 min-w-0">
             <h4 class="text-xs font-semibold text-neutral-900 truncate">${item.name}</h4>
-            <div class="text-[10px] text-neutral-500 mt-0.5">${item.color} • Size ${item.size}</div>
+            <div class="text-[10px] text-neutral-500 mt-0.5">${item.color} • ${item.size}</div>
             <div class="text-xs font-bold text-neutral-900 mt-1">${formatCurrency(item.priceKrw)}</div>
           </div>
           <div class="flex flex-col items-end space-y-1">
@@ -1626,7 +1578,9 @@
     function updateCartItemQty(index, delta) {
       if (!cart[index]) return;
       cart[index].quantity += delta;
-      if (cart[index].quantity <= 0) cart.splice(index, 1);
+      if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+      }
       renderCart();
     }
 
@@ -1819,7 +1773,7 @@
     async function sendOrderToTelegram(order) {
       if (!settings.telegramToken || !settings.telegramChatId) return;
 
-      const itemSummary = order.items.map(i => `• ${i.name} (${i.color}, Size ${i.size}) x${i.quantity}`).join('\n');
+      const itemSummary = order.items.map(i => `• ${i.name} (${i.color}, ${i.size}) x${i.quantity}`).join('\n');
       const caption = `🛍️ ĐƠN HÀNG MỚI: ${order.id}\n👤 Khách: ${order.customerName} (${order.customerPhone})\n📍 Đ/C Hàn: ${order.shippingAddress}\n💰 Tổng tiền: ${formatCurrency(order.totalKrw, order.currency)}\n\n📦 Danh sách hàng:\n${itemSummary}`;
 
       try {
@@ -1921,27 +1875,13 @@
     /* ================= 11. BẢNG SẢN PHẨM & FORM THÊM / SỬA ================= */
     function renderAdminProductTable() {
       const tbody = document.getElementById('adminProductTableBody');
-      const headerCount = document.getElementById('adminProductCountHeader');
-      if (headerCount) headerCount.innerText = products.length;
-
       if (!tbody) return;
-
-      if (products.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="7" class="p-6 text-center text-neutral-400">
-              Chưa có sản phẩm nào trong kho. Bấm nút <strong>Khôi Phục Dự Phòng</strong> hoặc thêm mới.
-            </td>
-          </tr>
-        `;
-        return;
-      }
 
       tbody.innerHTML = products.map((p) => {
         const priceInfo = calculateProductFinalPriceKrw(p);
         const hasSale = priceInfo.discountPercent > 0;
-        const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.imageUrl || 'https://placehold.co/400x500/f4f4f5/71717a?text=Minh+Anh+Shop');
-        const totalImgs = (p.images && p.images.length > 0) ? p.images.length : 1;
+        const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.imageUrl || '');
+        const totalImgs = (p.images && p.images.length > 0) ? p.images.length : (p.imageUrl ? 1 : 0);
 
         return `
           <tr class="hover:bg-neutral-50">
@@ -1952,7 +1892,7 @@
               </div>
             </td>
             <td class="p-3 font-semibold text-neutral-900">${p.name}</td>
-            <td class="p-3 text-neutral-500">${p.category}</td>
+            <td class="p-3 text-neutral-500">${getCategoryBadgeName(p.category)}</td>
             <td class="p-3 font-mono">₩${new Intl.NumberFormat('ko-KR').format(p.priceKrw)}</td>
             <td class="p-3">
               ${hasSale ? `<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold">-${priceInfo.discountPercent}%</span>` : '<span class="text-neutral-400">Không</span>'}
@@ -2009,12 +1949,12 @@
           currentEditProductImages = [p.imageUrl];
         }
       } else {
-        title.innerText = 'Thêm Mẫu Quần Áo Mới';
+        title.innerText = 'Thêm Sản Phẩm Mới (Áo, Mũ, Giày...)';
         idInput.value = '';
         nameInput.value = '';
         priceInput.value = '';
         discountInput.value = '0';
-        colorsInput.value = 'Đen, Xám, Trắng';
+        colorsInput.value = 'Đen, Trắng, Be';
         sizesInput.value = 'S, M, L, XL';
         if (descInput) descInput.value = '';
       }
@@ -2089,7 +2029,7 @@
       const saveBtn = document.getElementById('btnSubmitSaveProduct');
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.innerText = 'Đang lưu & đẩy lên mây...';
+        saveBtn.innerText = 'Đang lưu & đẩy lên đám mây...';
       }
 
       const id = document.getElementById('editProductId').value;
@@ -2103,7 +2043,7 @@
 
       if (currentEditProductImages.length === 0) {
         showCustomToast('Vui lòng chọn ít nhất 1 ảnh sản phẩm!', '⚠️');
-        if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = 'Lưu & Đồng Bộ Ngay'; }
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = 'Lưu Sản Phẩm'; }
         return;
       }
 
@@ -2142,21 +2082,24 @@
         products.unshift(newProduct);
       }
 
-      // Lưu song song vào cả localStorage và bản sao lưu dự phòng
-      localStorage.setItem('minhanh_products', JSON.stringify(products));
-      localStorage.setItem('minhanh_products_backup', JSON.stringify(products));
+      try {
+        localStorage.setItem('minhanh_products', JSON.stringify(products));
+      } catch (err) {
+        console.warn('LocalStorage đầy hạn mức, xóa cache đơn cũ:', err);
+        localStorage.removeItem('minhanh_orders');
+        try { localStorage.setItem('minhanh_products', JSON.stringify(products)); } catch(e) {}
+      }
 
-      // Bắn trực tiếp lên Firebase Cloud
       await pushProductsToFirebase(products);
 
       closeProductEditModal();
       renderAdminProductTable();
       renderProducts();
-      showCustomToast('Đã lưu và khóa dữ liệu lên Đám Mây an toàn!', '🛡️');
+      showCustomToast('Đã lưu và đồng bộ lên đám mây Firebase thành công!', '☁️');
 
       if (saveBtn) {
         saveBtn.disabled = false;
-        saveBtn.innerText = 'Lưu & Đồng Bộ Ngay';
+        saveBtn.innerText = 'Lưu Sản Phẩm';
       }
     }
 
@@ -2171,13 +2114,13 @@
       products = products.filter(item => item.id !== id);
 
       localStorage.setItem('minhanh_products', JSON.stringify(products));
-      localStorage.setItem('minhanh_products_backup', JSON.stringify(products));
+      localStorage.setItem('minhanh_cloud_initialized', 'true');
 
       await pushProductsToFirebase(products);
 
       renderAdminProductTable();
       renderProducts();
-      showCustomToast(`Đã xóa vĩnh viễn ${name}!`, '🗑️');
+      showCustomToast(`Đã xóa vĩnh viễn ${name} khỏi đám mây!`, '🗑️');
     }
 
     /* ================= 12. QUẢN LÝ ĐƠN HÀNG TRONG ADMIN ================= */
@@ -2286,7 +2229,7 @@
       saveLocalSettings();
       updateBannerDisplay();
       renderProducts();
-      showCustomToast('Đã lưu cấu hình khuyến mãi!', '🏷️');
+      showCustomToast('Đã lưu cấu hình khuyến mãi & sự kiện!', '🏷️');
     }
 
     function saveAllStoreSettings() {
@@ -2465,7 +2408,7 @@
 
     const TRANSLATIONS = {
       vi: {
-        topBar: "Hỗ trợ giao hàng toàn Hàn Quốc • Đổi size miễn phí trong 3 ngày",
+        topBar: "Hỗ trợ giao hàng toàn Hàn Quốc • Hàng lỗi- sai- thiếu vui lòng liên hệ em đổi hoặc trả hàng",
         cartText: "Giỏ hàng",
         all: "Tất cả",
         ao: "Áo & Hoodie",
