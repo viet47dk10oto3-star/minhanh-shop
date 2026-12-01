@@ -91,7 +91,7 @@ function initAdminData() {
   loadSocialSettings();
 }
 
-// 1. QUẢN LÝ SẢN PHẨM
+// 1. HIỂN THỊ CẢ GIÁ KRW VÀ USD TRÊN DANH SÁCH BẢNG
 function loadAdminProducts() {
   const tbody = document.getElementById('productTableBody');
   db.ref('products').on('value', snapshot => {
@@ -100,25 +100,38 @@ function loadAdminProducts() {
     const keys = Object.keys(currentProducts);
 
     if (keys.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-gray-400">Chưa có sản phẩm nào</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-gray-400">Chưa có sản phẩm nào trên Firebase</td></tr>';
       return;
     }
 
     keys.forEach(key => {
       const p = currentProducts[key];
       const img = (Array.isArray(p.images) && p.images[0]) || p.image || 'https://via.placeholder.com/60';
-      const discount = Number(p.discount) || 0;
-      const finalPrice = discount > 0 ? Math.round(p.price * (100 - discount) / 100) : p.price;
+      
+      const rawPrice = Number(p.price || p.priceKrw || p.price_krw || p.originalPrice || 0);
+      const discount = Number(p.discount || p.discountPercent || 0);
+      
+      let finalPrice = Number(p.salePrice || p.finalPrice || 0);
+      if (!finalPrice || finalPrice === 0) {
+        finalPrice = discount > 0 ? Math.round(rawPrice * (100 - discount) / 100) : rawPrice;
+      }
+
+      // Đọc giá USD
+      const priceUsd = Number(p.priceUsd || p.price_usd || 0);
+      const usdDisplay = priceUsd > 0 ? `<div class="text-[11px] text-emerald-600 font-medium mt-0.5">$${priceUsd.toFixed(2)}</div>` : '';
 
       const tr = document.createElement('tr');
       tr.className = 'hover:bg-gray-50/80 transition';
       tr.innerHTML = `
         <td class="py-3 px-4"><img src="${img}" class="w-10 h-10 object-cover rounded-lg border border-gray-200"></td>
         <td class="py-3 px-4 font-semibold text-gray-900">${p.name || ''}</td>
-        <td class="py-3 px-4 text-gray-500">${p.category || ''}</td>
-        <td class="py-3 px-4 text-gray-500 font-medium">₩${Number(p.price || 0).toLocaleString()}</td>
+        <td class="py-3 px-4 text-gray-500">${p.category || 'Áo'}</td>
+        <td class="py-3 px-4 text-gray-500 font-medium line-through">₩${rawPrice.toLocaleString()}</td>
         <td class="py-3 px-4 text-emerald-600 font-semibold">${discount}%</td>
-        <td class="py-3 px-4 font-bold text-gray-900">₩${Number(finalPrice).toLocaleString()}</td>
+        <td class="py-3 px-4">
+          <div class="font-bold text-gray-900">₩${finalPrice.toLocaleString()}</div>
+          ${usdDisplay}
+        </td>
         <td class="py-3 px-4 text-center">
           <div class="flex items-center justify-center gap-2">
             <button onclick="editProduct('${key}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
@@ -135,12 +148,14 @@ function loadAdminProducts() {
   });
 }
 
+// 2. MỞ MODAL THÊM SẢN PHẨM MỚI (RESET Ô USD)
 function openProductModal() {
   document.getElementById('modalTitle').innerText = 'Thêm Sản Phẩm Mới';
   document.getElementById('prodEditKey').value = '';
   document.getElementById('prodName').value = '';
   document.getElementById('prodCategory').value = 'Set';
   document.getElementById('prodPrice').value = '';
+  document.getElementById('prodPriceUsd').value = '';
   document.getElementById('prodDiscount').value = '0';
   document.getElementById('prodSortOrder').value = '0';
   document.getElementById('prodImages').value = '';
@@ -148,10 +163,7 @@ function openProductModal() {
   document.getElementById('productModal').classList.remove('hidden');
 }
 
-function closeProductModal() {
-  document.getElementById('productModal').classList.add('hidden');
-}
-
+// 3. MỞ MODAL CHỈNH SỬA SẢN PHẨM (ĐIỀN GIÁ USD HIỆN CÓ NẾU CÓ)
 function editProduct(key) {
   const p = currentProducts[key];
   if (!p) return;
@@ -159,8 +171,9 @@ function editProduct(key) {
   document.getElementById('prodEditKey').value = key;
   document.getElementById('prodName').value = p.name || '';
   document.getElementById('prodCategory').value = p.category || 'Set';
-  document.getElementById('prodPrice').value = p.price || '';
-  document.getElementById('prodDiscount').value = p.discount || 0;
+  document.getElementById('prodPrice').value = p.price || p.priceKrw || p.price_krw || '';
+  document.getElementById('prodPriceUsd').value = p.priceUsd || p.price_usd || '';
+  document.getElementById('prodDiscount').value = p.discount || p.discountPercent || 0;
   document.getElementById('prodSortOrder').value = p.sortOrder || 0;
   
   const imgs = Array.isArray(p.images) ? p.images.join('\n') : (p.image || '');
@@ -169,16 +182,25 @@ function editProduct(key) {
   document.getElementById('productModal').classList.remove('hidden');
 }
 
+// 4. LƯU SẢN PHẨM LÊN FIREBASE (BAO GỒM TRƯỜNG priceUsd)
 async function handleProductSubmit(e) {
   e.preventDefault();
   const key = document.getElementById('prodEditKey').value;
   const rawImages = document.getElementById('prodImages').value.trim().split('\n').map(s => s.trim()).filter(Boolean);
+  const inputPrice = Number(document.getElementById('prodPrice').value) || 0;
+  const inputPriceUsd = Number(document.getElementById('prodPriceUsd').value) || 0;
+  const inputDiscount = Number(document.getElementById('prodDiscount').value) || 0;
+  const calculatedSale = inputDiscount > 0 ? Math.round(inputPrice * (100 - inputDiscount) / 100) : inputPrice;
 
   const productData = {
     name: document.getElementById('prodName').value.trim(),
     category: document.getElementById('prodCategory').value,
-    price: Number(document.getElementById('prodPrice').value),
-    discount: Number(document.getElementById('prodDiscount').value) || 0,
+    price: inputPrice,
+    priceKrw: inputPrice,
+    priceUsd: inputPriceUsd,
+    discount: inputDiscount,
+    discountPercent: inputDiscount,
+    salePrice: calculatedSale,
     sortOrder: Number(document.getElementById('prodSortOrder').value) || 0,
     images: rawImages,
     image: rawImages[0] || '',
