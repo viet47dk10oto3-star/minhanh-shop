@@ -52,9 +52,10 @@ async function handleFirebaseLogin(e) {
 
   try {
     await auth.signInWithEmailAndPassword(email, pass);
-  } catch (error) {
+ } catch (error) {
     errBox.classList.remove('hidden');
-    errBox.innerText = 'Tài khoản hoặc mật khẩu Firebase không đúng!';
+    errBox.innerText = `Lỗi [${error.code}]: ${error.message}`;
+    console.error("Lỗi chi tiết:", error);
   } finally {
     btn.disabled = false;
     btn.innerText = 'Đăng Nhập Firebase';
