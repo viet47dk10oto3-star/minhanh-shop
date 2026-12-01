@@ -1,8 +1,16 @@
 const firebaseConfig = {
-  databaseURL: "https://minh-anh-shops-default-rtdb.asia-southeast1.firebasedatabase.app/"
+  apiKey: "AIzaSyCaKsPEES9wS4PkhUsnbzXozct1hCmwvtA",
+  authDomain: "minh-anh-shops.firebaseapp.com",
+  databaseURL: "https://minh-anh-shops-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "minh-anh-shops",
+  storageBucket: "minh-anh-shops.firebasestorage.app",
+  messagingSenderId: "836633249475",
+  appId: "1:836633249475:web:61dc5d115ac0a36a060476"
 };
 
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
 const auth = firebase.auth();
 const db = firebase.database();
 
