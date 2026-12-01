@@ -290,60 +290,83 @@
       <form onsubmit="handleProductSubmit(event)" class="space-y-3.5">
         <input type="hidden" id="prodEditKey">
 
+        <!-- Tên sản phẩm -->
         <div>
           <label class="block font-semibold text-gray-700 mb-1">Tên Sản Phẩm *</label>
-          <input type="text" id="prodName" required class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+          <input type="text" id="prodName" required placeholder="Nhập tên sản phẩm..." class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
         </div>
 
-        <!-- Hàng 1: Danh Mục & Giảm Giá % -->
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block font-semibold text-gray-700 mb-1">Danh Mục *</label>
-          <select id="prodCategory" required class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
-            <option value="Set">Set</option>
-            <option value="Ao">Áo</option>
-            <option value="Quan">Quần</option>
-            <option value="Dam">Đầm / Váy</option>
-            <option value="PhuKien">Phụ Kiện</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-semibold text-gray-700 mb-1">Giảm Giá Món Này (%)</label>
-          <input type="number" id="prodDiscount" min="0" max="100" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
-        </div>
-      </div>
-
-      <!-- Hàng 2: Cụm 2 loại tiền tệ (KRW ₩ và USD $) -->
-      <div class="grid grid-cols-2 gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
-        <div>
-          <label class="block font-bold text-gray-800 mb-1">Giá Won (KRW ₩) *</label>
-          <input type="number" id="prodPrice" required min="0" placeholder="VD: 35000" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-black font-semibold">
-        </div>
-        <div>
-          <label class="block font-bold text-emerald-700 mb-1">Giá Đô La (USD $) <span class="text-[10px] font-normal text-gray-500">(Tùy chọn)</span></label>
-          <input type="number" id="prodPriceUsd" step="0.01" min="0" placeholder="VD: 25.50" class="w-full px-3.5 py-2 rounded-lg border border-emerald-200 bg-white focus:outline-none focus:border-emerald-600 font-semibold text-emerald-800">
-        </div>
-      </div>
-
-      <!-- Hàng 3: Thứ tự ưu tiên -->
-      <div>
-        <label class="block font-semibold text-gray-700 mb-1">Thứ Tự Ưu Tiên</label>
-        <input type="number" id="prodSortOrder" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
-      </div>
-
-        <div>
-          <label class="block font-semibold text-gray-700 mb-1">Danh Sách Link Ảnh (Mỗi link một dòng)</label>
-          <textarea id="prodImages" rows="3" required placeholder="https://...&#10;https://..." class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black"></textarea>
+        <!-- Danh mục & Giảm giá -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Danh Mục *</label>
+            <select id="prodCategory" required class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+              <option value="Set">Set</option>
+              <option value="Ao">Áo</option>
+              <option value="Quan">Quần</option>
+              <option value="Dam">Đầm / Váy</option>
+              <option value="PhuKien">Phụ Kiện</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Giảm Giá Món Này (%)</label>
+            <input type="number" id="prodDiscount" min="0" max="100" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+          </div>
         </div>
 
-        <div>
-          <label class="block font-semibold text-gray-700 mb-1">Mô Tả Chi Tiết</label>
-          <textarea id="prodDesc" rows="3" placeholder="Chất liệu, form dáng, số đo..." class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black"></textarea>
+        <!-- Giá Won & Đô La -->
+        <div class="grid grid-cols-2 gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
+          <div>
+            <label class="block font-bold text-gray-800 mb-1">Giá Won (KRW ₩) *</label>
+            <input type="number" id="prodPrice" required min="0" placeholder="VD: 35000" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-black font-semibold">
+          </div>
+          <div>
+            <label class="block font-bold text-emerald-700 mb-1">Giá Đô La (USD $) <span class="text-[10px] font-normal text-gray-500">(Tùy chọn)</span></label>
+            <input type="number" id="prodPriceUsd" step="0.01" min="0" placeholder="VD: 25.50" class="w-full px-3.5 py-2 rounded-lg border border-emerald-200 bg-white focus:outline-none focus:border-emerald-600 font-semibold text-emerald-800">
+          </div>
         </div>
 
+        <!-- Size & Màu Sắc -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Size / Kích Cỡ (Cách nhau dấu phẩy)</label>
+            <input type="text" id="prodSizes" placeholder="S, M, L, Freesize" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Màu Sắc (Cách nhau dấu phẩy)</label>
+            <input type="text" id="prodColors" placeholder="Trắng, Đen, Be, Nâu" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+          </div>
+        </div>
+
+        <!-- Thứ tự ưu tiên -->
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Thứ Tự Ưu Tiên Hiển Thị</label>
+          <input type="number" id="prodSortOrder" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+        </div>
+
+        <!-- Danh sách ảnh kèm khung xem trước preview -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block font-semibold text-gray-700">Danh Sách Link Ảnh (Mỗi link một dòng) *</label>
+            <span class="text-[11px] text-gray-500">Ảnh đầu tiên làm ảnh đại diện</span>
+          </div>
+          <textarea id="prodImages" rows="3" required oninput="renderImagePreviews()" placeholder="https://...&#10;https://..." class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black font-mono text-[11px]"></textarea>
+          <!-- Khung xem trước các ảnh đã nhập -->
+          <div id="imagePreviewContainer" class="flex flex-wrap gap-2 mt-2 pt-2 border-t border-gray-100 min-h-[48px] items-center">
+            <span class="text-[11px] text-gray-400 italic">Dán link ảnh vào ô trên để xem trước</span>
+          </div>
+        </div>
+
+        <!-- Mô tả sản phẩm -->
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Mô Tả Chi Tiết Sản Phẩm</label>
+          <textarea id="prodDesc" rows="3" placeholder="Chất liệu vải, form dáng, bảng số đo, lưu ý giặt ủi..." class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black"></textarea>
+        </div>
+
+        <!-- Nút thao tác -->
         <div class="pt-3 flex justify-end gap-2 border-t border-gray-100">
-          <button type="button" onclick="closeProductModal()" class="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50">Hủy</button>
-          <button type="submit" id="btnSaveProd" class="px-4 py-2 bg-black hover:bg-gray-800 text-white rounded-lg font-semibold">Lưu Lên Đám Mây</button>
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 font-medium">Hủy</button>
+          <button type="submit" id="btnSaveProd" class="px-5 py-2 bg-black hover:bg-gray-800 text-white rounded-lg font-semibold">Lưu Lên Đám Mây</button>
         </div>
       </form>
     </div>
