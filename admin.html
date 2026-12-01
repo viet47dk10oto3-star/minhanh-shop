@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MINH ANH BACKSTAGE | Hệ Thống Quản Trị</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Firebase App SDK v9 compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-neutral-100 text-neutral-800 antialiased min-h-screen">
+
+  <!-- Màn hình Đăng Nhập Firebase (Chỉ hiện khi chưa đăng nhập) -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-neutral-200">
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 bg-neutral-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-2 shadow">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-lg font-bold text-neutral-900">MINH ANH BACKSTAGE</h2>
+        <p class="text-xs text-neutral-500">Đăng nhập tài khoản quản trị</p>
+      </div>
+
+      <form onsubmit="handleFirebaseLogin(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-neutral-700 block mb-1">Email Quản Trị</label>
+          <input type="email" id="authEmail" required placeholder="admin@minhanhclothing.xyz" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-neutral-900">
+        </div>
+        <div>
+          <label class="font-semibold text-neutral-700 block mb-1">Mật khẩu</label>
+          <input type="password" id="authPass" required placeholder="••••••••" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-neutral-900">
+        </div>
+        <div id="authErrorMsg" class="text-rose-600 font-semibold hidden text-center"></div>
+
+        <button type="submit" id="btnLoginSubmit" class="w-full bg-neutral-900 hover:bg-neutral-800 text-white font-bold py-2.5 rounded-xl transition shadow active:scale-95">
+          Đăng Nhập Firebase
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bảng Điều Khiển Admin (Tự động hiển thị khi Auth thành công) -->
+  <div id="dashboardScreen" class="hidden flex flex-col min-h-screen">
+    <header class="bg-neutral-900 text-white p-4 px-6 flex items-center justify-between shrink-0 shadow-md">
+      <div class="flex items-center space-x-3">
+        <span class="font-bold text-sm tracking-wide">MINH ANH BACKSTAGE</span>
+        <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">ĐÃ XÁC THỰC</span>
+      </div>
+      <div class="flex items-center space-x-3 text-xs">
+        <span id="currentAdminEmailDisplay" class="text-neutral-400 hidden sm:inline"></span>
+        <button onclick="handleFirebaseLogout()" class="bg-neutral-800 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="bg-white border-b border-neutral-200 px-6 flex space-x-2 text-xs font-semibold py-2">
+      <button onclick="switchTab('products')" id="tabBtn-products" class="tab-btn bg-neutral-100 text-neutral-900 px-3.5 py-1.5 rounded-lg shadow-sm">
+        📦 Quản Lý Hàng Hóa
+      </button>
+      <button onclick="switchTab('orders')" id="tabBtn-orders" class="tab-btn text-neutral-600 hover:text-neutral-900 px-3.5 py-1.5 rounded-lg">
+        📋 Đơn Hàng & Bill
+      </button>
+    </div>
+
+    <main class="flex-1 p-6 max-w-7xl w-full mx-auto space-y-6">
+      <!-- Tab Sản phẩm -->
+      <section id="tab-products" class="tab-content space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-neutral-900 text-base">Hàng Hóa Trên Đám Mây</h3>
+        </div>
+        <div class="bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-sm">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-neutral-50 text-neutral-700 font-bold uppercase tracking-wider border-b border-neutral-200">
+              <tr>
+                <th class="p-3">Ảnh</th>
+                <th class="p-3">Tên Món</th>
+                <th class="p-3">Danh Mục</th>
+                <th class="p-3">Giá Gốc</th>
+                <th class="p-3">Giảm Giá</th>
+                <th class="p-3">Giá Bán</th>
+                <th class="p-3 text-right">Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductTableBody" class="divide-y divide-neutral-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab Đơn hàng -->
+      <section id="tab-orders" class="tab-content hidden space-y-4">
+        <h3 class="font-bold text-neutral-900 text-base">Danh Sách Đơn Hàng Tiếp Nhận</h3>
+        <div id="adminOrdersContainer" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
