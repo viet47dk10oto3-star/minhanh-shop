@@ -1,5 +1,5 @@
 const firebaseConfig = {
-  apiKey: "AIzaSyCaKsPEES9wS4PkhUsnbzXozct1hCmwvtA",
+  apiKey: "AIzaSyCaKSpEES9wS4PkhUsnbzXozct1hCmwvtA",
   authDomain: "minh-anh-shops.firebaseapp.com",
   databaseURL: "https://minh-anh-shops-default-rtdb.asia-southeast1.firebasedatabase.app/",
   projectId: "minh-anh-shops",
