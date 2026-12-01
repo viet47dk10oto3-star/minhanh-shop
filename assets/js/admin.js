@@ -148,28 +148,93 @@ function loadAdminProducts() {
   });
 }
 
-// HÀM HIỂN THỊ XEM TRƯỚC HÀNG LOẠT ẢNH TRONG POPUP
+// Biến lưu trữ mảng ảnh Base64 của sản phẩm đang mở
+let currentUploadedImages = [];
+
+// 1. HÀM XỬ LÝ CHỌN VÀ NÉN ẢNH TRỰC TIẾP TỪ THIẾT BỊ
+async function handleImageUpload(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+
+  const statusText = document.getElementById('uploadStatusText');
+  statusText.innerText = `Đang xử lý ${files.length} ảnh...`;
+
+  for (const file of files) {
+    try {
+      const base64 = await readFileAndCompress(file);
+      currentUploadedImages.push(base64);
+    } catch (err) {
+      console.error("Lỗi đọc ảnh:", err);
+    }
+  }
+
+  statusText.innerText = `Đã nạp ${currentUploadedImages.length} ảnh`;
+  renderImagePreviews();
+  e.target.value = ''; // Reset input để có thể chọn tiếp
+}
+
+// Hàm nén ảnh tự động trước khi lưu lên database
+function readFileAndCompress(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 900;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > MAX_WIDTH) {
+          height = Math.round((height * MAX_WIDTH) / width);
+          width = MAX_WIDTH;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = reject;
+    };
+    reader.onerror = reject;
+  });
+}
+
+// 2. HIỂN THỊ DANH SÁCH ẢNH XEM TRƯỚC VÀ NÚT XÓA ẢNH
 function renderImagePreviews() {
   const container = document.getElementById('imagePreviewContainer');
-  const raw = document.getElementById('prodImages').value.trim();
-  if (!raw) {
-    container.innerHTML = '<span class="text-[11px] text-gray-400 italic">Dán link ảnh vào ô trên để xem trước</span>';
+  if (!currentUploadedImages || currentUploadedImages.length === 0) {
+    container.innerHTML = '<span class="text-[11px] text-gray-400 italic mx-auto">Chưa có ảnh nào được tải lên</span>';
     return;
   }
-  const urls = raw.split('\n').map(s => s.trim()).filter(Boolean);
+
   container.innerHTML = '';
-  urls.forEach((url, idx) => {
+  currentUploadedImages.forEach((imgSrc, idx) => {
     const wrap = document.createElement('div');
-    wrap.className = 'relative group w-12 h-12 rounded-lg border border-gray-200 overflow-hidden bg-gray-100';
+    wrap.className = 'relative group w-14 h-14 rounded-lg border border-gray-200 overflow-hidden bg-gray-100 flex-shrink-0';
     wrap.innerHTML = `
-      <img src="${url}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/48?text=Error'">
-      <span class="absolute bottom-0 right-0 bg-black/70 text-white text-[9px] px-1 rounded-tl">${idx === 0 ? 'Chính' : idx + 1}</span>
+      <img src="${imgSrc}" class="w-full h-full object-cover">
+      <span class="absolute bottom-0 right-0 bg-black/70 text-white text-[9px] px-1 rounded-tl">${idx === 0 ? 'Đại diện' : idx + 1}</span>
+      <button type="button" onclick="removeImageAt(${idx})" class="absolute top-0 right-0 bg-red-600/80 text-white w-4 h-4 flex items-center justify-center text-[10px] rounded-bl hover:bg-red-700">✕</button>
     `;
     container.appendChild(wrap);
   });
 }
 
-// MỞ MODAL THÊM SẢN PHẨM MỚI (LÀM TRẮNG TẤT CẢ CÁC TRƯỜNG)
+// Xóa ảnh lẻ trong danh sách đã chọn
+function removeImageAt(index) {
+  currentUploadedImages.splice(index, 1);
+  const statusText = document.getElementById('uploadStatusText');
+  statusText.innerText = currentUploadedImages.length > 0 ? `Còn ${currentUploadedImages.length} ảnh` : 'Chưa có ảnh nào';
+  renderImagePreviews();
+}
+
+// 3. MỞ MODAL THÊM SẢN PHẨM MỚI (LÀM TRẮNG TẤT CẢ CÁC TRƯỜNG)
 function openProductModal() {
   document.getElementById('modalTitle').innerText = 'Thêm Sản Phẩm Mới';
   document.getElementById('prodEditKey').value = '';
@@ -181,13 +246,15 @@ function openProductModal() {
   document.getElementById('prodSizes').value = 'S, M, L';
   document.getElementById('prodColors').value = '';
   document.getElementById('prodSortOrder').value = '0';
-  document.getElementById('prodImages').value = '';
   document.getElementById('prodDesc').value = '';
+  document.getElementById('uploadStatusText').innerText = 'Chưa chọn ảnh nào (chọn được nhiều ảnh)';
+  
+  currentUploadedImages = [];
   renderImagePreviews();
   document.getElementById('productModal').classList.remove('hidden');
 }
 
-// MỞ MODAL CHỈNH SỬA SẢN PHẨM (NẠP ĐẦY ĐỦ SIZE, MÀU, ẢNH, MÔ TẢ)
+// 4. MỞ MODAL CHỈNH SỬA SẢN PHẨM (NẠP ĐẦY ĐỦ SIZE, MÀU, ẢNH, MÔ TẢ)
 function editProduct(key) {
   const p = currentProducts[key];
   if (!p) return;
@@ -204,21 +271,32 @@ function editProduct(key) {
   document.getElementById('prodSizes').value = sizes;
   document.getElementById('prodColors').value = colors;
   document.getElementById('prodSortOrder').value = p.sortOrder || 0;
-  
-  const imgs = Array.isArray(p.images) ? p.images.join('\n') : (p.image || '');
-  document.getElementById('prodImages').value = imgs;
   document.getElementById('prodDesc').value = p.description || '';
-  
+
+  // Nạp lại danh sách ảnh cũ
+  if (Array.isArray(p.images) && p.images.length > 0) {
+    currentUploadedImages = [...p.images];
+  } else if (p.image) {
+    currentUploadedImages = [p.image];
+  } else {
+    currentUploadedImages = [];
+  }
+
+  document.getElementById('uploadStatusText').innerText = `Đang có ${currentUploadedImages.length} ảnh`;
   renderImagePreviews();
   document.getElementById('productModal').classList.remove('hidden');
 }
 
-// LƯU ĐẦY ĐỦ CÁC TRƯỜNG DỮ LIỆU LÊN FIREBASE REALTIME DATABASE
+// 5. LƯU SẢN PHẨM LÊN FIREBASE REALTIME DATABASE
 async function handleProductSubmit(e) {
   e.preventDefault();
   const key = document.getElementById('prodEditKey').value;
-  const rawImages = document.getElementById('prodImages').value.trim().split('\n').map(s => s.trim()).filter(Boolean);
-  
+
+  if (currentUploadedImages.length === 0) {
+    alert('Vui lòng chọn ít nhất 1 ảnh cho sản phẩm!');
+    return;
+  }
+
   const rawSizes = document.getElementById('prodSizes').value.split(',').map(s => s.trim()).filter(Boolean);
   const rawColors = document.getElementById('prodColors').value.split(',').map(s => s.trim()).filter(Boolean);
 
@@ -239,8 +317,8 @@ async function handleProductSubmit(e) {
     sizes: rawSizes.length > 0 ? rawSizes : ['Freesize'],
     colors: rawColors,
     sortOrder: Number(document.getElementById('prodSortOrder').value) || 0,
-    images: rawImages,
-    image: rawImages[0] || '',
+    images: currentUploadedImages,
+    image: currentUploadedImages[0] || '',
     description: document.getElementById('prodDesc').value.trim(),
     updatedAt: firebase.database.ServerValue.TIMESTAMP
   };
