@@ -2,110 +2,338 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>MINH ANH BACKSTAGE | Hệ Thống Quản Trị</title>
-
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MINH ANH BACKSTAGE | Quản Trị Hệ Thống</title>
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-  <!-- Firebase App SDK v9 compat -->
+  <!-- Firebase SDK v9 Compat -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
-  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .tab-btn.active {
+      background-color: #111827;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+  </style>
 </head>
-<body class="bg-neutral-100 text-neutral-800 antialiased min-h-screen">
+<body class="bg-gray-50 text-gray-900 min-h-screen">
 
-  <!-- Màn hình Đăng Nhập Firebase (Chỉ hiện khi chưa đăng nhập) -->
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-neutral-200">
-      <div class="text-center mb-6">
-        <div class="w-12 h-12 bg-neutral-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-2 shadow">
-          <i data-lucide="shield-check" class="w-6 h-6"></i>
-        </div>
-        <h2 class="text-lg font-bold text-neutral-900">MINH ANH BACKSTAGE</h2>
-        <p class="text-xs text-neutral-500">Đăng nhập tài khoản quản trị</p>
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-8 border border-gray-100">
+      <div class="w-12 h-12 bg-black text-white rounded-xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="shield-check" class="w-6 h-6"></i>
       </div>
+      <h1 class="text-xl font-bold text-center uppercase tracking-wider mb-1">Minh Anh Backstage</h1>
+      <p class="text-sm text-gray-500 text-center mb-6">Đăng nhập tài khoản quản trị</p>
 
-      <form onsubmit="handleFirebaseLogin(event)" class="space-y-3 text-xs">
+      <form onsubmit="handleFirebaseLogin(event)" class="space-y-4">
         <div>
-          <label class="font-semibold text-neutral-700 block mb-1">Email Quản Trị</label>
-          <input type="email" id="authEmail" required placeholder="admin@minhanhclothing.xyz" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-neutral-900">
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Email Quản Trị</label>
+          <input type="email" id="authEmail" required value="quangvietkre8386@gmail.com" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-black">
         </div>
         <div>
-          <label class="font-semibold text-neutral-700 block mb-1">Mật khẩu</label>
-          <input type="password" id="authPass" required placeholder="••••••••" class="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-neutral-900">
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Mật khẩu</label>
+          <input type="password" id="authPass" required class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-black">
         </div>
-        <div id="authErrorMsg" class="text-rose-600 font-semibold hidden text-center"></div>
-
-        <button type="submit" id="btnLoginSubmit" class="w-full bg-neutral-900 hover:bg-neutral-800 text-white font-bold py-2.5 rounded-xl transition shadow active:scale-95">
-          Đăng Nhập Firebase
-        </button>
+        <div id="authErrorMsg" class="hidden text-xs text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 font-medium break-all"></div>
+        <button type="submit" id="btnLoginSubmit" class="w-full py-3 bg-black hover:bg-gray-800 text-white rounded-lg text-sm font-semibold transition">Đăng Nhập Firebase</button>
       </form>
     </div>
   </div>
 
-  <!-- Bảng Điều Khiển Admin (Tự động hiển thị khi Auth thành công) -->
-  <div id="dashboardScreen" class="hidden flex flex-col min-h-screen">
-    <header class="bg-neutral-900 text-white p-4 px-6 flex items-center justify-between shrink-0 shadow-md">
-      <div class="flex items-center space-x-3">
-        <span class="font-bold text-sm tracking-wide">MINH ANH BACKSTAGE</span>
-        <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">ĐÃ XÁC THỰC</span>
+  <!-- MÀN HÌNH QUẢN TRỊ (DASHBOARD) -->
+  <div id="dashboardScreen" class="hidden">
+    <!-- Header -->
+    <header class="bg-black text-white sticky top-0 z-40 px-6 py-3.5 flex items-center justify-between border-b border-gray-800">
+      <div class="flex items-center gap-3">
+        <span class="font-extrabold tracking-wider text-base uppercase">Minh Anh Backstage</span>
+        <span class="text-[11px] bg-emerald-500/20 text-emerald-400 font-semibold px-2.5 py-0.5 rounded-full border border-emerald-500/30">ĐÃ XÁC THỰC</span>
       </div>
-      <div class="flex items-center space-x-3 text-xs">
-        <span id="currentAdminEmailDisplay" class="text-neutral-400 hidden sm:inline"></span>
-        <button onclick="handleFirebaseLogout()" class="bg-neutral-800 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-          <span>Đăng xuất</span>
+      <div class="flex items-center gap-4 text-xs">
+        <span id="currentAdminEmailDisplay" class="text-gray-400 hidden sm:inline"></span>
+        <button onclick="handleFirebaseLogout()" class="flex items-center gap-1.5 text-gray-300 hover:text-white transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Đăng xuất
         </button>
       </div>
     </header>
 
-    <div class="bg-white border-b border-neutral-200 px-6 flex space-x-2 text-xs font-semibold py-2">
-      <button onclick="switchTab('products')" id="tabBtn-products" class="tab-btn bg-neutral-100 text-neutral-900 px-3.5 py-1.5 rounded-lg shadow-sm">
-        📦 Quản Lý Hàng Hóa
-      </button>
-      <button onclick="switchTab('orders')" id="tabBtn-orders" class="tab-btn text-neutral-600 hover:text-neutral-900 px-3.5 py-1.5 rounded-lg">
-        📋 Đơn Hàng & Bill
-      </button>
+    <div class="max-w-7xl mx-auto p-6">
+      <!-- Tabs Navigation -->
+      <nav class="flex flex-wrap gap-2 mb-6 border-b border-gray-200 pb-4">
+        <button onclick="switchTab('products')" id="tab-products" class="tab-btn active px-4 py-2 rounded-lg text-xs font-semibold text-gray-600 bg-white border border-gray-200 transition flex items-center gap-2">
+          <i data-lucide="package" class="w-4 h-4"></i> Quản Lý Hàng Hóa
+        </button>
+        <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-gray-600 bg-white border border-gray-200 transition flex items-center gap-2">
+          <i data-lucide="receipt" class="w-4 h-4"></i> Đơn Hàng & Bill
+        </button>
+        <button onclick="switchTab('store')" id="tab-store" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-gray-600 bg-white border border-gray-200 transition flex items-center gap-2">
+          <i data-lucide="store" class="w-4 h-4"></i> Cửa Hàng & Khuyến Mãi
+        </button>
+        <button onclick="switchTab('payment')" id="tab-payment" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-gray-600 bg-white border border-gray-200 transition flex items-center gap-2">
+          <i data-lucide="credit-card" class="w-4 h-4"></i> Cấu Hình Thanh Toán & Tỷ Giá
+        </button>
+        <button onclick="switchTab('social')" id="tab-social" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-gray-600 bg-white border border-gray-200 transition flex items-center gap-2">
+          <i data-lucide="sliders" class="w-4 h-4"></i> Mạng Xã Hội & Bảo Mật
+        </button>
+      </nav>
+
+      <!-- TAB 1: QUẢN LÝ HÀNG HÓA -->
+      <section id="pane-products" class="tab-pane space-y-6">
+        <div class="flex items-center justify-between bg-white p-5 rounded-xl border border-gray-200">
+          <div>
+            <h2 class="text-base font-bold text-gray-900">Danh Sách Hàng Hóa</h2>
+            <p class="text-xs text-gray-500">Dữ liệu được cập nhật thời gian thực trên đám mây Firebase</p>
+          </div>
+          <button onclick="openProductModal()" class="px-4 py-2.5 bg-black hover:bg-gray-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Thêm Sản Phẩm Mới
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-50 text-gray-600 uppercase border-b border-gray-200">
+                <tr>
+                  <th class="py-3 px-4">Ảnh</th>
+                  <th class="py-3 px-4">Tên Món</th>
+                  <th class="py-3 px-4">Danh Mục</th>
+                  <th class="py-3 px-4">Giá Gốc</th>
+                  <th class="py-3 px-4">Giảm Giá</th>
+                  <th class="py-3 px-4">Giá Bán</th>
+                  <th class="py-3 px-4 text-center">Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody" class="divide-y divide-gray-100">
+                <tr><td colspan="7" class="py-8 text-center text-gray-400">Đang tải dữ liệu...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ĐƠN HÀNG & BILL -->
+      <section id="pane-orders" class="tab-pane hidden space-y-6">
+        <div class="bg-white p-5 rounded-xl border border-gray-200 flex justify-between items-center">
+          <div>
+            <h2 class="text-base font-bold text-gray-900">Danh Sách Đơn Hàng & Bill Khách Chuyển</h2>
+            <p class="text-xs text-gray-500">Kiểm tra thông tin chuyển khoản nội địa Hàn Quốc & Việt Nam</p>
+          </div>
+          <button onclick="loadAdminOrders()" class="px-3 py-2 border border-gray-200 text-xs font-semibold rounded-lg hover:bg-gray-50 flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Làm Mới
+          </button>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-50 text-gray-600 uppercase border-b border-gray-200">
+                <tr>
+                  <th class="py-3 px-4">Mã Đơn</th>
+                  <th class="py-3 px-4">Khách Hàng</th>
+                  <th class="py-3 px-4">Số ĐT / Địa Chỉ</th>
+                  <th class="py-3 px-4">Tổng Tiền</th>
+                  <th class="py-3 px-4">Phương Thức</th>
+                  <th class="py-3 px-4">Ảnh Bill</th>
+                  <th class="py-3 px-4">Trạng Thái</th>
+                  <th class="py-3 px-4 text-center">Xử Lý</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody" class="divide-y divide-gray-100">
+                <tr><td colspan="8" class="py-8 text-center text-gray-400">Đang tải đơn hàng...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CỬA HÀNG & KHUYẾN MÃI -->
+      <section id="pane-store" class="tab-pane hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm max-w-3xl">
+          <h2 class="text-base font-bold text-gray-900 mb-1">Cài Đặt Nhận Diện & Khuyến Mãi</h2>
+          <p class="text-xs text-gray-500 mb-6">Tùy chỉnh thông điệp hiển thị ngoài trang chủ và chính sách bán buôn</p>
+
+          <form onsubmit="saveStoreSettings(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Tên Cửa Hàng</label>
+                <input type="text" id="cfgStoreName" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Giảm Giá Toàn Shop (%)</label>
+                <input type="number" id="cfgStoreDiscount" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:border-black" placeholder="Ví dụ: 10">
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Hạn Mức Miễn Phí Vận Chuyển Hàn Quốc (KRW)</label>
+              <input type="number" id="cfgFreeshipLimit" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:border-black" placeholder="50000">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Nội Dung Banner Chạy Chữ Thông Báo</label>
+              <textarea id="cfgBannerText" rows="3" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:border-black" placeholder="Nhập thông báo ưu đãi..."></textarea>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="px-5 py-2.5 bg-black hover:bg-gray-800 text-white rounded-lg font-semibold transition">
+                Lưu Cấu Hình Cửa Hàng
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: THANH TOÁN & TỶ GIÁ -->
+      <section id="pane-payment" class="tab-pane hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm max-w-3xl">
+          <h2 class="text-base font-bold text-gray-900 mb-1">Cấu Hình Tài Khoản Nhận Tiền & Tỷ Giá</h2>
+          <p class="text-xs text-gray-500 mb-6">Thông tin này hiển thị tự động trên màn hình thanh toán của khách</p>
+
+          <form onsubmit="savePaymentSettings(event)" class="space-y-4 text-xs">
+            <div class="p-4 bg-gray-50 rounded-xl space-y-3 border border-gray-200">
+              <span class="font-bold text-gray-800 uppercase tracking-wide block">Tài khoản Hàn Quốc (KRW / KakaoPay / Toss)</span>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input type="text" id="cfgKrBankName" placeholder="Tên Ngân Hàng (VD: KB Kookmin / Toss)" class="px-3 py-2 rounded-lg border border-gray-200 bg-white">
+                <input type="text" id="cfgKrBankNum" placeholder="Số Tài Khoản" class="px-3 py-2 rounded-lg border border-gray-200 bg-white">
+                <input type="text" id="cfgKrBankHolder" placeholder="Tên Chủ Tài Khoản" class="px-3 py-2 rounded-lg border border-gray-200 bg-white md:col-span-2">
+              </div>
+            </div>
+
+            <div class="p-4 bg-gray-50 rounded-xl space-y-3 border border-gray-200">
+              <span class="font-bold text-gray-800 uppercase tracking-wide block">Tài khoản Việt Nam (VND / VietQR)</span>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input type="text" id="cfgVnBankName" placeholder="Ngân Hàng (VD: Vietcombank, MB)" class="px-3 py-2 rounded-lg border border-gray-200 bg-white">
+                <input type="text" id="cfgVnBankNum" placeholder="Số Tài Khoản VND" class="px-3 py-2 rounded-lg border border-gray-200 bg-white">
+                <input type="text" id="cfgVnBankHolder" placeholder="Tên Chủ Tài Khoản" class="px-3 py-2 rounded-lg border border-gray-200 bg-white md:col-span-2">
+              </div>
+            </div>
+
+            <div class="p-4 bg-gray-50 rounded-xl space-y-3 border border-gray-200">
+              <span class="font-bold text-gray-800 uppercase tracking-wide block">Tài khoản Quốc Tế (USD / PayPal)</span>
+              <input type="text" id="cfgPaypalEmail" placeholder="Email tài khoản PayPal" class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white">
+            </div>
+
+            <div class="flex items-center gap-3 p-3 bg-blue-50 border border-blue-100 rounded-lg text-blue-900">
+              <input type="checkbox" id="cfgAutoRate" class="w-4 h-4 text-black rounded border-gray-300">
+              <label for="cfgAutoRate" class="font-medium cursor-pointer">Bật tự động quy đổi tỷ giá trực tiếp từ máy chủ ngân hàng quốc tế</label>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="px-5 py-2.5 bg-black hover:bg-gray-800 text-white rounded-lg font-semibold transition">
+                Lưu Thông Tin Thanh Toán
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: MẠNG XÃ HỘI & BẢO MẬT -->
+      <section id="pane-social" class="tab-pane hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm max-w-3xl">
+          <h2 class="text-base font-bold text-gray-900 mb-1">Kênh Mạng Xã Hội & Mã PIN Quản Trị</h2>
+          <p class="text-xs text-gray-500 mb-6">Liên kết fanpage và mã bảo mật thao tác nhanh cho nhân viên</p>
+
+          <form onsubmit="saveSocialAndSecurity(event)" class="space-y-4 text-xs">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Đường Dẫn Facebook / Fanpage</label>
+              <input type="url" id="cfgFacebookUrl" placeholder="https://facebook.com/..." class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Đường Dẫn Kênh TikTok Shop</label>
+              <input type="url" id="cfgTiktokUrl" placeholder="https://tiktok.com/@..." class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Mã PIN Nhân Viên / Thao Tác Nhanh (4–6 số)</label>
+              <input type="password" id="cfgStaffPin" maxlength="6" placeholder="VD: 8386" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="px-5 py-2.5 bg-black hover:bg-gray-800 text-white rounded-lg font-semibold transition">
+                Lưu Cài Đặt Bảo Mật
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
     </div>
-
-    <main class="flex-1 p-6 max-w-7xl w-full mx-auto space-y-6">
-      <!-- Tab Sản phẩm -->
-      <section id="tab-products" class="tab-content space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-neutral-900 text-base">Hàng Hóa Trên Đám Mây</h3>
-        </div>
-        <div class="bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-sm">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-neutral-50 text-neutral-700 font-bold uppercase tracking-wider border-b border-neutral-200">
-              <tr>
-                <th class="p-3">Ảnh</th>
-                <th class="p-3">Tên Món</th>
-                <th class="p-3">Danh Mục</th>
-                <th class="p-3">Giá Gốc</th>
-                <th class="p-3">Giảm Giá</th>
-                <th class="p-3">Giá Bán</th>
-                <th class="p-3 text-right">Thao Tác</th>
-              </tr>
-            </thead>
-            <tbody id="adminProductTableBody" class="divide-y divide-neutral-200"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Tab Đơn hàng -->
-      <section id="tab-orders" class="tab-content hidden space-y-4">
-        <h3 class="font-bold text-neutral-900 text-base">Danh Sách Đơn Hàng Tiếp Nhận</h3>
-        <div id="adminOrdersContainer" class="space-y-3"></div>
-      </section>
-    </main>
   </div>
 
+  <!-- MODAL THÊM / SỬA SẢN PHẨM -->
+  <div id="productModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-gray-200 text-xs max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-100">
+        <h3 id="modalTitle" class="text-sm font-bold text-gray-900 uppercase">Thêm Sản Phẩm Mới</h3>
+        <button onclick="closeProductModal()" class="text-gray-400 hover:text-black">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleProductSubmit(event)" class="space-y-3.5">
+        <input type="hidden" id="prodEditKey">
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Tên Sản Phẩm *</label>
+          <input type="text" id="prodName" required class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Danh Mục *</label>
+            <select id="prodCategory" required class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+              <option value="Set">Set</option>
+              <option value="Ao">Áo</option>
+              <option value="Quan">Quần</option>
+              <option value="Dam">Đầm / Váy</option>
+              <option value="PhuKien">Phụ Kiện</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Giá Gốc (KRW) *</label>
+            <input type="number" id="prodPrice" required min="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Giảm Giá Món Này (%)</label>
+            <input type="number" id="prodDiscount" min="0" max="100" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Thứ Tự Ưu Tiên</label>
+            <input type="number" id="prodSortOrder" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Danh Sách Link Ảnh (Mỗi link một dòng)</label>
+          <textarea id="prodImages" rows="3" required placeholder="https://...&#10;https://..." class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Mô Tả Chi Tiết</label>
+          <textarea id="prodDesc" rows="3" placeholder="Chất liệu, form dáng, số đo..." class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black"></textarea>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-gray-100">
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50">Hủy</button>
+          <button type="submit" id="btnSaveProd" class="px-4 py-2 bg-black hover:bg-gray-800 text-white rounded-lg font-semibold">Lưu Lên Đám Mây</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIC -->
   <script src="assets/js/admin.js"></script>
 </body>
 </html>
