@@ -1,6 +1,6 @@
 // Cấu hình Firebase với API Key mới ngày 02/12/2026
 const firebaseConfig = {
-  apiKey: "AIzaSyDP410xJbQxM7u00Y7hK6qW9z17t0w8x9A", // Khóa ngày Dec 2, 2026 từ Google Cloud
+  apiKey: "AIzaSyCaKSpEES9wS4PkhUsnbzXozct1hCmwvtA", // Khóa ngày Dec 2, 2026 từ Google Cloud
   authDomain: "minh-anh-shops.firebaseapp.com",
   databaseURL: "https://minh-anh-shops-default-rtdb.asia-southeast1.firebasedatabase.app/",
   projectId: "minh-anh-shops",
