@@ -148,7 +148,28 @@ function loadAdminProducts() {
   });
 }
 
-// 2. MỞ MODAL THÊM SẢN PHẨM MỚI (RESET Ô USD)
+// HÀM HIỂN THỊ XEM TRƯỚC HÀNG LOẠT ẢNH TRONG POPUP
+function renderImagePreviews() {
+  const container = document.getElementById('imagePreviewContainer');
+  const raw = document.getElementById('prodImages').value.trim();
+  if (!raw) {
+    container.innerHTML = '<span class="text-[11px] text-gray-400 italic">Dán link ảnh vào ô trên để xem trước</span>';
+    return;
+  }
+  const urls = raw.split('\n').map(s => s.trim()).filter(Boolean);
+  container.innerHTML = '';
+  urls.forEach((url, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'relative group w-12 h-12 rounded-lg border border-gray-200 overflow-hidden bg-gray-100';
+    wrap.innerHTML = `
+      <img src="${url}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/48?text=Error'">
+      <span class="absolute bottom-0 right-0 bg-black/70 text-white text-[9px] px-1 rounded-tl">${idx === 0 ? 'Chính' : idx + 1}</span>
+    `;
+    container.appendChild(wrap);
+  });
+}
+
+// MỞ MODAL THÊM SẢN PHẨM MỚI (LÀM TRẮNG TẤT CẢ CÁC TRƯỜNG)
 function openProductModal() {
   document.getElementById('modalTitle').innerText = 'Thêm Sản Phẩm Mới';
   document.getElementById('prodEditKey').value = '';
@@ -157,13 +178,16 @@ function openProductModal() {
   document.getElementById('prodPrice').value = '';
   document.getElementById('prodPriceUsd').value = '';
   document.getElementById('prodDiscount').value = '0';
+  document.getElementById('prodSizes').value = 'S, M, L';
+  document.getElementById('prodColors').value = '';
   document.getElementById('prodSortOrder').value = '0';
   document.getElementById('prodImages').value = '';
   document.getElementById('prodDesc').value = '';
+  renderImagePreviews();
   document.getElementById('productModal').classList.remove('hidden');
 }
 
-// 3. MỞ MODAL CHỈNH SỬA SẢN PHẨM (ĐIỀN GIÁ USD HIỆN CÓ NẾU CÓ)
+// MỞ MODAL CHỈNH SỬA SẢN PHẨM (NẠP ĐẦY ĐỦ SIZE, MÀU, ẢNH, MÔ TẢ)
 function editProduct(key) {
   const p = currentProducts[key];
   if (!p) return;
@@ -174,19 +198,30 @@ function editProduct(key) {
   document.getElementById('prodPrice').value = p.price || p.priceKrw || p.price_krw || '';
   document.getElementById('prodPriceUsd').value = p.priceUsd || p.price_usd || '';
   document.getElementById('prodDiscount').value = p.discount || p.discountPercent || 0;
+  
+  const sizes = Array.isArray(p.sizes) ? p.sizes.join(', ') : (p.sizes || p.size || 'S, M, L');
+  const colors = Array.isArray(p.colors) ? p.colors.join(', ') : (p.colors || p.color || '');
+  document.getElementById('prodSizes').value = sizes;
+  document.getElementById('prodColors').value = colors;
   document.getElementById('prodSortOrder').value = p.sortOrder || 0;
   
   const imgs = Array.isArray(p.images) ? p.images.join('\n') : (p.image || '');
   document.getElementById('prodImages').value = imgs;
   document.getElementById('prodDesc').value = p.description || '';
+  
+  renderImagePreviews();
   document.getElementById('productModal').classList.remove('hidden');
 }
 
-// 4. LƯU SẢN PHẨM LÊN FIREBASE (BAO GỒM TRƯỜNG priceUsd)
+// LƯU ĐẦY ĐỦ CÁC TRƯỜNG DỮ LIỆU LÊN FIREBASE REALTIME DATABASE
 async function handleProductSubmit(e) {
   e.preventDefault();
   const key = document.getElementById('prodEditKey').value;
   const rawImages = document.getElementById('prodImages').value.trim().split('\n').map(s => s.trim()).filter(Boolean);
+  
+  const rawSizes = document.getElementById('prodSizes').value.split(',').map(s => s.trim()).filter(Boolean);
+  const rawColors = document.getElementById('prodColors').value.split(',').map(s => s.trim()).filter(Boolean);
+
   const inputPrice = Number(document.getElementById('prodPrice').value) || 0;
   const inputPriceUsd = Number(document.getElementById('prodPriceUsd').value) || 0;
   const inputDiscount = Number(document.getElementById('prodDiscount').value) || 0;
@@ -201,6 +236,8 @@ async function handleProductSubmit(e) {
     discount: inputDiscount,
     discountPercent: inputDiscount,
     salePrice: calculatedSale,
+    sizes: rawSizes.length > 0 ? rawSizes : ['Freesize'],
+    colors: rawColors,
     sortOrder: Number(document.getElementById('prodSortOrder').value) || 0,
     images: rawImages,
     image: rawImages[0] || '',
@@ -208,12 +245,23 @@ async function handleProductSubmit(e) {
     updatedAt: firebase.database.ServerValue.TIMESTAMP
   };
 
-  if (key) {
-    await db.ref(`products/${key}`).update(productData);
-  } else {
-    await db.ref('products').push(productData);
+  const btn = document.getElementById('btnSaveProd');
+  btn.disabled = true;
+  btn.innerText = 'Đang lưu...';
+
+  try {
+    if (key) {
+      await db.ref(`products/${key}`).update(productData);
+    } else {
+      await db.ref('products').push(productData);
+    }
+    closeProductModal();
+  } catch (err) {
+    alert('Lỗi lưu sản phẩm: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'Lưu Lên Đám Mây';
   }
-  closeProductModal();
 }
 
 async function deleteProduct(key) {
