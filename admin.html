@@ -89,15 +89,23 @@
 
       <!-- TAB 1: QUẢN LÝ HÀNG HÓA -->
       <section id="pane-products" class="tab-pane space-y-6">
-        <div class="flex items-center justify-between bg-white p-5 rounded-xl border border-gray-200">
-          <div>
-            <h2 class="text-base font-bold text-gray-900">Danh Sách Hàng Hóa</h2>
-            <p class="text-xs text-gray-500">Dữ liệu được cập nhật thời gian thực trên đám mây Firebase</p>
-          </div>
-          <button onclick="openProductModal()" class="px-4 py-2.5 bg-black hover:bg-gray-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-xl border border-gray-200">
+        <div>
+          <h2 class="text-base font-bold text-gray-900">Danh Sách Hàng Hóa</h2>
+          <p class="text-xs text-gray-500">Đồng bộ trực tiếp với Firebase Realtime Database</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadFromFirebase()" class="px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition border border-gray-300">
+            <i data-lucide="cloud-download" class="w-4 h-4 text-blue-600"></i> Tải từ Firebase
+          </button>
+          <button onclick="uploadToFirebase()" class="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i> Đẩy lên Firebase
+          </button>
+          <button onclick="openProductModal()" class="px-3.5 py-2.5 bg-black hover:bg-gray-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
             <i data-lucide="plus" class="w-4 h-4"></i> Thêm Sản Phẩm Mới
           </button>
         </div>
+      </div>
 
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
           <div class="overflow-x-auto">
@@ -287,33 +295,41 @@
           <input type="text" id="prodName" required class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Danh Mục *</label>
-            <select id="prodCategory" required class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
-              <option value="Set">Set</option>
-              <option value="Ao">Áo</option>
-              <option value="Quan">Quần</option>
-              <option value="Dam">Đầm / Váy</option>
-              <option value="PhuKien">Phụ Kiện</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Giá Gốc (KRW) *</label>
-            <input type="number" id="prodPrice" required min="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
-          </div>
+        <!-- Hàng 1: Danh Mục & Giảm Giá % -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Danh Mục *</label>
+          <select id="prodCategory" required class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+            <option value="Set">Set</option>
+            <option value="Ao">Áo</option>
+            <option value="Quan">Quần</option>
+            <option value="Dam">Đầm / Váy</option>
+            <option value="PhuKien">Phụ Kiện</option>
+          </select>
         </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Giảm Giá Món Này (%)</label>
+          <input type="number" id="prodDiscount" min="0" max="100" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+        </div>
+      </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Giảm Giá Món Này (%)</label>
-            <input type="number" id="prodDiscount" min="0" max="100" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Thứ Tự Ưu Tiên</label>
-            <input type="number" id="prodSortOrder" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
-          </div>
+      <!-- Hàng 2: Cụm 2 loại tiền tệ (KRW ₩ và USD $) -->
+      <div class="grid grid-cols-2 gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
+        <div>
+          <label class="block font-bold text-gray-800 mb-1">Giá Won (KRW ₩) *</label>
+          <input type="number" id="prodPrice" required min="0" placeholder="VD: 35000" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-black font-semibold">
         </div>
+        <div>
+          <label class="block font-bold text-emerald-700 mb-1">Giá Đô La (USD $) <span class="text-[10px] font-normal text-gray-500">(Tùy chọn)</span></label>
+          <input type="number" id="prodPriceUsd" step="0.01" min="0" placeholder="VD: 25.50" class="w-full px-3.5 py-2 rounded-lg border border-emerald-200 bg-white focus:outline-none focus:border-emerald-600 font-semibold text-emerald-800">
+        </div>
+      </div>
+
+      <!-- Hàng 3: Thứ tự ưu tiên -->
+      <div>
+        <label class="block font-semibold text-gray-700 mb-1">Thứ Tự Ưu Tiên</label>
+        <input type="number" id="prodSortOrder" value="0" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-black">
+      </div>
 
         <div>
           <label class="block font-semibold text-gray-700 mb-1">Danh Sách Link Ảnh (Mỗi link một dòng)</label>
