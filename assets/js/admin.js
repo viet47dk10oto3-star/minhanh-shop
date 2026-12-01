@@ -253,7 +253,13 @@ function openProductModal() {
   renderImagePreviews();
   document.getElementById('productModal').classList.remove('hidden');
 }
-
+// HÀM ĐÓNG MODAL SẢN PHẨM
+function closeProductModal() {
+  const modal = document.getElementById('productModal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+}
 // 4. MỞ MODAL CHỈNH SỬA SẢN PHẨM (NẠP ĐẦY ĐỦ SIZE, MÀU, ẢNH, MÔ TẢ)
 function editProduct(key) {
   const p = currentProducts[key];
