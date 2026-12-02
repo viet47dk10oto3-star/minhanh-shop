@@ -835,27 +835,55 @@ async function submitCustomerOrder() {
   checkoutUploadedBillBase64 = "";
   renderCart();
   closeCheckoutModal();
-
+sendOrderToTelegram(order); // hoặc sendOrderToTelegram(newOrder); tùy tên biến đơn hàng của bạn
   showCustomToast(`Đặt hàng thành công! Mã đơn: ${orderId}`, '🎉');
 }
 
 async function sendOrderToTelegram(order) {
   if (!settings.telegramToken || !settings.telegramChatId) return;
 
-  const itemSummary = order.items.map(i => `• ${i.name} (${i.color}, ${i.size}) x${i.quantity}`).join('\n');
-  const caption = `🛍️ ĐƠN HÀNG MỚI: ${order.id}\n👤 Khách: ${order.customerName} (${order.customerPhone})\n📍 Đ/C Hàn: ${order.shippingAddress}\n💰 Tổng tiền: ${formatCurrency(order.totalKrw, order.currency)}\n\n📦 Danh sách hàng:\n${itemSummary}`;
+  const itemSummary = (order.items || []).map(i => `• ${i.name} (${i.color || 'Màu chuẩn'}, ${i.size || 'F'}) x${i.quantity}`).join('\n');
+  const caption = 
+    `🛍 <b>ĐƠN HÀNG MỚI: #${order.id}</b>\n` +
+    `👤 Khách: ${order.customerName} (${order.customerPhone})\n` +
+    `📍 Đ/C: ${order.shippingAddress}\n` +
+    `💰 Tổng tiền: <b>${Number(order.totalAmount || order.total || 0).toLocaleString()} ${order.currency || 'KRW'}</b>\n` +
+    `💳 Thanh toán: ${order.paymentMethod || 'Chuyển khoản'}\n` +
+    `📝 Ghi chú: ${order.note || 'Không có'}\n\n` +
+    `📦 <b>Sản phẩm:</b>\n${itemSummary}`;
 
   try {
     if (order.billImage && order.billImage.startsWith('data:image')) {
-      const blob = await (await fetch(order.billImage)).blob();
+      // Chuyển Base64 sang Blob tương thích mọi thiết bị
+      const byteString = atob(order.billImage.split(',')[1]);
+      const mimeString = order.billImage.split(',')[0].split(':')[1].split(';')[0];
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      const blob = new Blob([ab], { type: mimeString });
+
       const formData = new FormData();
       formData.append('chat_id', settings.telegramChatId);
       formData.append('caption', caption);
+      formData.append('parse_mode', 'HTML');
       formData.append('photo', blob, 'bill.jpg');
 
       await fetch(`https://api.telegram.org/bot${settings.telegramToken}/sendPhoto`, {
         method: 'POST',
         body: formData
+      });
+    } else {
+      // Nếu không có bill, gửi tin nhắn chữ
+      await fetch(`https://api.telegram.org/bot${settings.telegramToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: settings.telegramChatId,
+          text: caption,
+          parse_mode: 'HTML'
+        })
       });
     }
   } catch (err) {
