@@ -124,7 +124,7 @@ let selectedCheckoutCurrencyType = "KRW";
 let checkoutUploadedBillBase64 = "";
 let currentEditProductImages = [];
 
-const EXCHANGE_RATES = { KRW: 1, VND: 18,5, USD: 0.00075 };
+const EXCHANGE_RATES = { KRW: 1, VND: 19.5, USD: 0.00075 };
 
 window.addEventListener('DOMContentLoaded', () => {
   try {
