@@ -233,7 +233,53 @@ function removeImageAt(index) {
   statusText.innerText = currentUploadedImages.length > 0 ? `Còn ${currentUploadedImages.length} ảnh` : 'Chưa có ảnh nào';
   renderImagePreviews();
 }
+// Biến lưu tỷ giá USD -> KRW (mặc định 1400 nếu chưa load kịp API)
+let usdToKrwRate = 1400;
 
+// Lấy tỷ giá trực tiếp từ hệ thống cài đặt hoặc API
+async function initExchangeRate() {
+  try {
+    const snap = await db.ref('settings/payment/usdRate').once('value');
+    if (snap.exists() && Number(snap.val()) > 0) {
+      usdToKrwRate = Number(snap.val());
+    } else {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      const data = await res.json();
+      if (data && data.rates && data.rates.KRW) {
+        usdToKrwRate = Math.round(data.rates.KRW);
+      }
+    }
+  } catch (e) {
+    usdToKrwRate = 1400;
+  }
+
+  const rateEl = document.getElementById('displayRateText');
+  if (rateEl) {
+    rateEl.innerText = `1 USD ≈ ${usdToKrwRate.toLocaleString()} KRW`;
+  }
+}
+initExchangeRate();
+
+// Khi gõ USD -> Tự động tính ra KRW
+function convertUsdToKrw() {
+  const usdVal = parseFloat(document.getElementById('prodPriceUsd').value);
+  const krwInput = document.getElementById('prodPrice');
+  if (!isNaN(usdVal) && usdVal > 0) {
+    const calculatedKrw = Math.round((usdVal * usdToKrwRate) / 1000) * 1000;
+    krwInput.value = calculatedKrw;
+  } else if (isNaN(usdVal) || usdVal === 0) {
+    krwInput.value = '';
+  }
+}
+
+// Khi sửa trực tiếp KRW -> Tự cập nhật ngược lại số USD
+function convertKrwToUsd() {
+  const krwVal = parseFloat(document.getElementById('prodPrice').value);
+  const usdInput = document.getElementById('prodPriceUsd');
+  if (!isNaN(krwVal) && krwVal > 0) {
+    usdInput.value = (krwVal / usdToKrwRate).toFixed(2);
+  }
+}
 // 3. MỞ MODAL THÊM SẢN PHẨM MỚI (LÀM TRẮNG TẤT CẢ CÁC TRƯỜNG)
 function openProductModal() {
   document.getElementById('modalTitle').innerText = 'Thêm Sản Phẩm Mới';
