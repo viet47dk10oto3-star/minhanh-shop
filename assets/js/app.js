@@ -96,13 +96,13 @@ const DEFAULT_SETTINGS = {
   vndBank: "VIETTINBANK",
   vndAcc: "105600184723",
   vndName: "LE THI NHUNG",
-  paypalEmail: "",
+  paypalEmail: "vietgk360@gmail.com",
   paypalName: "Minh Anh Studio LLC",
   telegramToken: "",
   telegramChatId: "",
   socialFb: "https://www.facebook.com/share/1E6VCgqN2G/?mibextid=wwXIfr",
   socialTiktok: "https://tiktok.com",
-  socialKakao: "",
+  socialKakao: "quangviet",
   socialPhone: "010-8318-6685"
 };
 
