@@ -848,6 +848,7 @@ async function submitCustomerOrder() {
     closeCheckoutModal();
 
     showCustomToast(`Đặt hàng thành công! Mã đơn: ${orderId}`, '🎉');
+}
 async function sendOrderToTelegram(order) {
   if (!settings.telegramToken || !settings.telegramChatId) return;
 
