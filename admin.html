@@ -314,18 +314,31 @@
           </div>
         </div>
 
-        <!-- Giá Won & Đô La -->
-        <div class="grid grid-cols-2 gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
-          <div>
-            <label class="block font-bold text-gray-800 mb-1">Giá Won (KRW ₩) *</label>
-            <input type="number" id="prodPrice" required min="0" placeholder="VD: 35000" class="w-full px-3.5 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-black font-semibold">
+        <!-- Giá Won & Đô La (Tự động quy đổi hai chiều) -->
+        <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 space-y-2">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-emerald-700 mb-1">
+                Giá Đô La (USD $) <span class="text-[10px] text-emerald-600 font-normal">(Nhập trước)</span>
+              </label>
+              <input type="number" id="prodPriceUsd" step="0.01" min="0" placeholder="VD: 25.50" 
+                     oninput="convertUsdToKrw()"
+                     class="w-full px-3.5 py-2 rounded-lg border border-emerald-300 bg-white focus:outline-none focus:border-emerald-600 font-semibold text-emerald-800">
+            </div>
+            <div>
+              <label class="block font-bold text-gray-800 mb-1">
+                Giá Won (KRW ₩) * <span class="text-[10px] text-gray-500 font-normal">(Tự nhảy)</span>
+              </label>
+              <input type="number" id="prodPrice" required min="0" placeholder="VD: 35000" 
+                     oninput="convertKrwToUsd()"
+                     class="w-full px-3.5 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-black font-semibold">
+            </div>
           </div>
-          <div>
-            <label class="block font-bold text-emerald-700 mb-1">Giá Đô La (USD $) <span class="text-[10px] font-normal text-gray-500">(Tùy chọn)</span></label>
-            <input type="number" id="prodPriceUsd" step="0.01" min="0" placeholder="VD: 25.50" class="w-full px-3.5 py-2 rounded-lg border border-emerald-200 bg-white focus:outline-none focus:border-emerald-600 font-semibold text-emerald-800">
+          <div class="text-[11px] text-gray-500 flex items-center justify-between px-1">
+            <span>Tỷ giá quy đổi: <b id="displayRateText">1 USD ≈ 1,400 KRW</b></span>
+            <span class="text-[10px] text-gray-400 italic">Có thể sửa lại Won thủ công sau khi tự đổi</span>
           </div>
         </div>
-
         <!-- Size & Màu Sắc -->
         <div class="grid grid-cols-2 gap-3">
           <div>
