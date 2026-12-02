@@ -90,20 +90,20 @@ const DEFAULT_SETTINGS = {
   adminPass: "888888",
   staffUser: "nhanvien",
   staffPass: "111111",
-  krwBank: "KB Kookmin Bank",
-  krwAcc: "920301-01-654321",
-  krwName: "NGUYEN VAN A",
-  vndBank: "MB Bank",
-  vndAcc: "0988888888",
-  vndName: "NGUYEN VAN A",
-  paypalEmail: "billing@minhanhclothing.xyz",
+  krwBank: "TOSS BANKING",
+  krwAcc: "1002-5292-3995",
+  krwName: "LE THI NHUNG",
+  vndBank: "VIETTINBANK",
+  vndAcc: "105600184723",
+  vndName: "LE THI NHUNG",
+  paypalEmail: "",
   paypalName: "Minh Anh Studio LLC",
   telegramToken: "",
   telegramChatId: "",
-  socialFb: "https://facebook.com",
+  socialFb: "https://www.facebook.com/share/1E6VCgqN2G/?mibextid=wwXIfr",
   socialTiktok: "https://tiktok.com",
-  socialKakao: "minhanh99",
-  socialPhone: "010-8888-9999"
+  socialKakao: "",
+  socialPhone: "010-8318-6685"
 };
 
 let products = [];
@@ -124,7 +124,7 @@ let selectedCheckoutCurrencyType = "KRW";
 let checkoutUploadedBillBase64 = "";
 let currentEditProductImages = [];
 
-const EXCHANGE_RATES = { KRW: 1, VND: 18.5, USD: 0.00075 };
+const EXCHANGE_RATES = { KRW: 1, VND: 19,5, USD: 0.00075 };
 
 window.addEventListener('DOMContentLoaded', () => {
   try {
