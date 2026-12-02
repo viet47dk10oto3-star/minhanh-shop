@@ -826,19 +826,28 @@ async function submitCustomerOrder() {
   };
 
   orders.unshift(orderData);
-  SafeStorage.setItem('minhanh_orders', JSON.stringify(orders));
+    SafeStorage.setItem('minhanh_orders', JSON.stringify(orders));
 
-  sendOrderToTelegram(orderData);
+    // Đẩy đơn lên Firebase Realtime Database để Admin nhận được
+    if (typeof db !== 'undefined') {
+      try {
+        await db.ref('orders').push(orderData);
+      } catch (e) {
+        console.error("Lỗi đẩy đơn lên Firebase:", e);
+      }
+    }
 
-  cart = [];
-  appliedCoupon = null;
-  checkoutUploadedBillBase64 = "";
-  renderCart();
-  closeCheckoutModal();
-sendOrderToTelegram(order); // hoặc sendOrderToTelegram(newOrder); tùy tên biến đơn hàng của bạn
-  showCustomToast(`Đặt hàng thành công! Mã đơn: ${orderId}`, '🎉');
-}
+    // Bắn tin nhắn và bill về Telegram
+    sendOrderToTelegram(orderData);
 
+    cart = [];
+    appliedCoupon = null;
+    checkoutUploadedBillBase64 = "";
+    if (typeof saveCart === 'function') saveCart();
+    renderCart();
+    closeCheckoutModal();
+
+    showCustomToast(`Đặt hàng thành công! Mã đơn: ${orderId}`, '🎉');
 async function sendOrderToTelegram(order) {
   if (!settings.telegramToken || !settings.telegramChatId) return;
 
@@ -847,7 +856,7 @@ async function sendOrderToTelegram(order) {
     `🛍 <b>ĐƠN HÀNG MỚI: #${order.id}</b>\n` +
     `👤 Khách: ${order.customerName} (${order.customerPhone})\n` +
     `📍 Đ/C: ${order.shippingAddress}\n` +
-    `💰 Tổng tiền: <b>${Number(order.totalAmount || order.total || 0).toLocaleString()} ${order.currency || 'KRW'}</b>\n` +
+    `💰 Tổng tiền: <b>${Number(order.totalKrw || order.totalAmount || order.totalPrice || order.total || 0).toLocaleString()} ${order.currency || 'KRW'}</b>\n` +
     `💳 Thanh toán: ${order.paymentMethod || 'Chuyển khoản'}\n` +
     `📝 Ghi chú: ${order.note || 'Không có'}\n\n` +
     `📦 <b>Sản phẩm:</b>\n${itemSummary}`;
