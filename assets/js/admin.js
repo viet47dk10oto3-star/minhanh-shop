@@ -466,12 +466,12 @@ async function saveStoreSettings(e) {
 function loadPaymentSettings() {
   db.ref('settings/payment').once('value', snapshot => {
     const p = snapshot.val() || {};
-    document.getElementById('cfgKrBankName').value = p.krBankName || '';
-    document.getElementById('cfgKrBankNum').value = p.krBankNum || '';
-    document.getElementById('cfgKrBankHolder').value = p.krBankHolder || '';
-    document.getElementById('cfgVnBankName').value = p.vnBankName || '';
-    document.getElementById('cfgVnBankNum').value = p.vnBankNum || '';
-    document.getElementById('cfgVnBankHolder').value = p.vnBankHolder || '';
+    document.getElementById('cfgKrBankName').value = p.TOSSBANKING || '';
+    document.getElementById('cfgKrBankNum').value = p.1002-5292-3995 || '';
+    document.getElementById('cfgKrBankHolder').value = p.LE-THI-NHUNG || '';
+    document.getElementById('cfgVnBankName').value = p.VIETTINBANK || '';
+    document.getElementById('cfgVnBankNum').value = p.105600184723 || '';
+    document.getElementById('cfgVnBankHolder').value = p.LETHINHUNG || '';
     document.getElementById('cfgPaypalEmail').value = p.paypalEmail || '';
     document.getElementById('cfgAutoRate').checked = p.autoRate !== false;
   });
